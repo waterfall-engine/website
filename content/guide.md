@@ -1251,6 +1251,8 @@ remic.effective_duration(cf_down, cf_up, yld=5.0, shift_bp=25)
 
 **Output.** `class`, `settle`, `face`, `notional`, `price`, `accrued_interest`, `dirty_price`, `yield`, `yield_monthly`, `wal`, `first_payment`, `last_payment`, `n_payments`, `modified_duration`, `macaulay_duration`, `convexity`, and for floaters `dm` and `index_at_settle`.
 
+**Option-adjusted spread.** Discounting along rate paths is yours to write, and the example `examples/09_oas.py` does it end to end on `cashflows(paths=)` (section 7): 300 short-rate paths, the model of section 4 reading them, each path's cash discounted along its own rate plus a spread, the spread that prices the class at par, the option cost against the average path, effective duration and convexity from the paths shifted 50 bp, and the engine's time per path.
+
 These price/yield conventions are our reading of market practice. Send corrections and we will update them.
 
 ## 11. Re-REMIC trees

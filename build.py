@@ -135,7 +135,9 @@ def link_refs(html_text, targets, here, numbered_parens=False):
     out = []
     for piece in TAG_SPLIT.split(html_text):
         if piece.startswith("<"):
-            out.append(piece)
+            m = re.fullmatch(r"<code>(examples/[\w.]+)</code>", piece)   # a named example file: its page
+            h = href_for(m.group(1), targets, here) if m else None
+            out.append(f'<a href="{h}">{piece}</a>' if h else piece)
             continue
         if numbered_parens:
             piece = re.sub(r"\b(\d{1,2}(?:\.\d)?) \(([^()]+)\)", paren, piece)
@@ -543,9 +545,11 @@ def main():
         shutil.rmtree(OUT)
     title, byline, sections = split_guide(read("content/guide.md"))
     targets = guide_targets(sections)
+    examples = load_examples()
+    for e in examples:                                   # "examples/09_oas.py" in prose -> the example's page
+        targets[f"examples/{e.name}.{'sh' if e.lang == 'bash' else 'py'}"] = e.url
     build_assets()
     urls = build_guide(sections, title, byline, targets)
-    examples = load_examples()
     urls += build_examples(examples, targets) if examples else []
     urls += build_validation(sections, targets)
     build_landing(sections)
