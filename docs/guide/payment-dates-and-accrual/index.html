@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Payment dates and accrual · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="Rows carry real payment dates from each agency&#x27;s calendar.">
+<link rel="canonical" href="https://waterfallengine.com/guide/payment-dates-and-accrual/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="8. Payment dates and accrual · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="Rows carry real payment dates from each agency&#x27;s calendar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/payment-dates-and-accrual/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li class="current"><a href="./">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>8. Payment dates and accrual</h1>
+<p>Rows carry real payment dates from each agency's calendar.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Payment day</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fannie Mae REMIC</td>
+<td>25th</td>
+</tr>
+<tr>
+<td>Freddie Mac REMIC, standard (Gold era)</td>
+<td>15th</td>
+</tr>
+<tr>
+<td>Freddie Mac REMIC, 55-day (UMBS era)</td>
+<td>25th</td>
+</tr>
+<tr>
+<td>Freddie Mac REMIC, 75-day</td>
+<td>15th</td>
+</tr>
+<tr>
+<td>Freddie Mac REMIC, older series (176 to 486, from the SF factor files)</td>
+<td>15th</td>
+</tr>
+<tr>
+<td>Ginnie Mae REMIC on Ginnie I</td>
+<td>16th</td>
+</tr>
+<tr>
+<td>Ginnie Mae REMIC on Ginnie II</td>
+<td>20th</td>
+</tr>
+</tbody>
+</table></div>
+<p>A payment day falling on a weekend or US Federal Reserve holiday rolls to the next business day.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Delay classes</th>
+<th>No-delay classes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which classes</td>
+<td>Fixed-rate classes, PO and IO strips, WAC classes, and any class not named no-delay</td>
+<td>Most floating and inverse classes: Fannie no-delay classes, Freddie delay of 0 days, Ginnie "Delay 0" classes</td>
+</tr>
+<tr>
+<td>Accrual period</td>
+<td>The calendar month before the payment month</td>
+<td>From the previous month's payment day to the day before this month's</td>
+</tr>
+<tr>
+<td>Record date</td>
+<td>Last day of the month before the payment month</td>
+<td>The day before the payment day</td>
+</tr>
+</tbody>
+</table></div>
+<p>Interest accrues 30/360 with 30-day periods. Accrued interest at settlement counts 30/360 days from the start of the accrual period the settlement falls in. A buyer settling on or before the record date receives that month's payment.</p>
+<p>For index-driven classes, the index value you supply for projected month k sets the coupon of the accrual period paid in month k. <code>cls.payment_terms()</code> reports the rule applied to any class, and <code>python3 -m remic rules</code> prints this summary.</p>
+<p>These payment-date and accrual rules are our reading of each agency's practice. Send corrections and we will update them.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/cashflow-projections/"><span>Previous</span>7. Cashflow projections</a><a class="next" href="../../guide/floating-rate-classes-and-indices/"><span>Next</span>9. Floating-rate classes and indices</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

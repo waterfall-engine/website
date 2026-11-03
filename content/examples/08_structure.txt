@@ -1,0 +1,60 @@
+Freddie Mac 5615 (FRE:5615)  as of 202611
+  FRE:5615 G1  [loans]  bal 100,760,029  7.8 CPR (realized)  validated 15/15
+    loans/pools: 1 row(s), 111,358,967 at issue
+  FRE:5615 G2  [loans]  bal 133,590,973  11.1 CPR (pool)  validated 15/15
+    loans/pools: 12 row(s), 319,001,448 at issue
+  FRE:5615 G3  [loans]  bal 74,525,684  18.2 CPR (pool)  validated 18/18
+    loans/pools: 10 row(s), 181,802,956 at issue
+  FRE:5615 G4  [loans]  bal 147,771,642  9.9 CPR (pool)  validated 15/15
+    loans/pools: 3 row(s), 331,643,178 at issue
+  FRE:5615 G5  [loans]  bal 268,192,383  4.7 CPR (pool)  validated 15/15
+    loans/pools: 23 row(s), 606,887,610 at issue
+  FRE:5615 G6  [loans]  bal 118,161,142  13.0 CPR (pool)  validated 30/30
+    loans/pools: 46 row(s), 276,080,900 at issue
+  FRE:5615 G7  [re-REMIC]  bal -
+    holds FRE:5349 S  share 100.00%  held 21,423,652  factor 0.4285
+      FRE:5349 G1  [loans]  bal 21,423,651  29.8 CPR (pool)  validated 20/20
+        loans/pools: 18 row(s), 100,204,762 at issue
+    holds FRE:5378 SA  share 100.00%  held 17,422,794  factor 0.3485 
+...
+14 edges; first: {'parent_deal': 'FRE:5615', 'parent_grp': '7', 'level': 0, 'child_deal': 'FRE:5349', 'child_grp': '1', 'class': 'S', 'share': 1.0, 'held_now': 21423651.5, 'status': 'ok'}
+holders of 3137HB6F6: [{'deal_id': 'FRE:5615', 'grp': '7', 'subgroup': '7a', 'share': 1.0, 'balance_at_issue': 35000000.0, 'held_now': 16195718.7}]
+leaf groups its speed rests on: [('FRE:4016', '8', 3, 0.283), ('FRE:4030', '7', 3, 0.239), ('FNM:2022-076', '5', 1, 0.19), ('FNM:2019-021', '3', 2, 0.148)] ...
+validated groups: [('1', 89, 90), ('2', 5, 5), ('3', 25, 25), ('4', 25, 25), ('5', 20, 20), ('7', 15, 15)] | tolerance 0.25 years
+group 3: {'validated': True, 'cells': 25, 'ok': 25, 'tolerance_years': 0.25}
+AK (group 3), WAL in years at each published speed:
+       0  prospectus  13.60  model  13.65  diff +0.05
+     150  prospectus   3.80  model   3.86  diff +0.06
+     213  prospectus   3.80  model   3.84  diff +0.04
+     244  prospectus   3.80  model   3.84  diff +0.04
+     500  prospectus   2.50  model   2.51  diff +0.01
+GNM:2024-051 Group 3
+Group 3 principal, paid
+   50% to AF until retired.
+   50% in this order:
+      1. to PK, PM and PW, sequentially, until reduced to their scheduled balances.
+      2. to QD until reduced to its scheduled balance.
+      3. to QU until retired.
+      4. to QD until retired (what remains after the schedules).
+      5. to PK, PM and PW, sequentially, until retired (what remains after the schedules).
+AS is a notional class: its notional balance is 100% of AF.
+SA is a notional class: its notional balance is 100% of AF.
+BI is a notional class: its notional balance is 83.3333% of QC and QD; plus 83.3333% of QU and UA.
+IJ is a notional class: its notional balance is 8.33333% of the Group 3 collateral.
+IN is a notional class: its notional balance is 16.6667% of PA and PK.
+IP is a notional class: its notional balance is 16.6667% of PA, PB, PK and PM.
+JI is a notional class: its notional balance is 8.33333% of the Group 3 collateral; plus 5.55556% of the Subgroup 15A collateral; plus 8.33333% of the Subgroup 15B collateral.
+NI is a notional class: its notional balance is 16.6667% of PK and PM.
+QI is a notional class: its notional balance is 83.3333% of QC and QD.
+UI is a notional class: its notional balance is 83.3333% of QU and UA.
+AF: SOFR30A + 0.5%, capped at 7%, floored at 0.5%.
+AS: 6.5% - SOFR30A, capped at 0.5%, floored at 0%.
+PK: fixed 5%.
+PM: fixed 5%.
+PW: fixed 5%.
+QD: fixed 5%.
+QU: fixed 5%.
+SA: 6% - SOFR30A, capped at 6%, floored at 0%.
+structure keys: ['coupons', 'deal_id', 'grp', 'notionals', 'schema', 'sources']
+{"deal_id": "GNM:2024-051", "grp": "3", "schema": "wf1", "sources": [{"source": "principal", "pct": 1.0, "remainder": false, "subgroup": null, "group": 3, "rule": {"type": "split", "branches": [{"pct": 0.49999999604, "rule": {"type": "sequential", "classes": ["AF"], "until": "retired"}}, {"pct": 0.50000000396, "rule": {"type": "in_order", "steps": [{"type": "sequential", "classes": ["PK", "PM", "PW"], "until": "scheduled_balance"}, {"type": "sequential", "classes": ["QD"], "until": "scheduled_balance"}, {"type": "sequential", "classes": ["QU"], "until": "retired"}, {"type": "sequential", "clas ...
+AF's role: {"deal_id": "GNM:2024-051", "class": "AF", "grp": "3", "paid_from": [{"step": "50% share", "until": "retired", "with": [], "how": "sequential", "source": "Group 3 principal"}], "accretes_to": null, "notional": null, "coupon": "SOFR30A + 0.5%, capped at 7%, floored at 0.5%"}

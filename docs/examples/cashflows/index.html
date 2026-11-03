@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. One class&#x27;s cashflows: the call, the printout, the columns, the rows, and what the settlement date does · Examples · Waterfall Engine</title>
+<meta name="description" content="Guide sections 7 (Cashflow projections, the one-class part) and 8 (Payment dates and accrual).">
+<link rel="canonical" href="https://waterfallengine.com/examples/cashflows/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="3. One class&#x27;s cashflows: the call, the printout, the columns, the rows, and what the settlement date does · Examples · Waterfall Engine">
+<meta property="og:description" content="Guide sections 7 (Cashflow projections, the one-class part) and 8 (Payment dates and accrual).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/examples/cashflows/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page example-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">Examples</a></p>
+    <ol class="toc">
+<li><a href="../../examples/lookup/">1. Lookup</a>
+</li>
+<li><a href="../../examples/collateral/">2. Collateral</a>
+</li>
+<li class="current"><a href="./">3. Cashflows</a>
+</li>
+<li><a href="../../examples/prepay-models/">4. Prepayment models</a>
+</li>
+<li><a href="../../examples/indices/">5. Indices</a>
+</li>
+<li><a href="../../examples/price-yield/">6. Price and yield</a>
+</li>
+<li><a href="../../examples/scenarios/">7. Scenarios</a>
+</li>
+<li><a href="../../examples/structure/">8. Structure</a>
+</li>
+<li><a href="../../examples/the-command-line/">The command line</a>
+</li>
+<li><a href="../../examples/a-deal-page-app/">A deal page app</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">Examples</a></p>
+    <h1>3. One class&#x27;s cashflows: the call, the printout, the columns, the rows, and what the settlement date does</h1>
+<p>Guide sections <a href="../../guide/cashflow-projections/">7 (Cashflow projections, the one-class part)</a> and <a href="../../guide/payment-dates-and-accrual/">8 (Payment dates and accrual)</a>. Figures in the comments are as of state month 202609.</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span>python3<span class="w"> </span>examples/03_cashflows.py
+</code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136BWZ66"</span><span class="p">)</span>                                 <span class="c1"># Fannie Mae 2025-060 BP, a 5% PAC</span>
+
+<span class="c1"># -- the call: a settlement date and a speed; there is no default speed</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">to_text</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>                                       <span class="c1"># dollars; print(cf) shows every row</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">to_text</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>                              <span class="c1"># per 100 of face at settlement, the basis price is quoted on</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"WAL"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">wal</span><span class="p">(),</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"years"</span><span class="p">)</span>                    <span class="c1"># 5.89</span>
+
+<span class="c1"># -- the columns: one call each, one value per payment</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"dates:"</span><span class="p">,</span> <span class="n">cf</span><span class="o">.</span><span class="n">dates</span><span class="p">()[:</span><span class="mi">3</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"principal per 100:"</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">cf</span><span class="o">.</span><span class="n">principal</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="mi">100</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"coupon:"</span><span class="p">,</span> <span class="n">cf</span><span class="o">.</span><span class="n">coupon</span><span class="p">()[:</span><span class="mi">3</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"totals:"</span><span class="p">,</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">cf</span><span class="o">.</span><span class="n">totals</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"face at settlement"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cf</span><span class="o">.</span><span class="n">face</span><span class="si">:</span><span class="s2">,.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"| accrued"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">accrued_interest</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"| note:"</span><span class="p">,</span> <span class="n">cf</span><span class="o">.</span><span class="n">note</span><span class="p">)</span>
+
+<span class="c1"># -- the rows: dicts, a DataFrame, a CSV</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="n">cf</span><span class="o">.</span><span class="n">rows</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"first row:"</span><span class="p">,</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">x</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"period"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">,</span> <span class="s2">"accrual_start"</span><span class="p">,</span> <span class="s2">"accrual_end"</span><span class="p">,</span> <span class="s2">"coupon"</span><span class="p">,</span> <span class="s2">"principal"</span><span class="p">,</span> <span class="s2">"interest"</span><span class="p">)})</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"bp_cashflows.csv"</span><span class="p">)</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"wrote"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="s2">"to the temp folder ("</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="s2">"rows )"</span><span class="p">)</span>
+
+<span class="c1"># -- settlement date vs payment dates (section 8): the deal pays on its day; the buyer gets the payments after settling</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">payment_terms</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">settle</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"2026-10-30"</span><span class="p">,</span> <span class="s2">"2026-11-02"</span><span class="p">):</span>                  <span class="c1"># on or before the record date (Oct 31) the buyer gets November's payment</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">settle</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"settle </span><span class="si">{</span><span class="n">settle</span><span class="si">}</span><span class="s2">: first payment </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">dates</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, accrued </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">accrued_interest</span><span class="si">:</span><span class="s2">,.2f</span><span class="si">}</span><span class="s2">, face </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">face</span><span class="si">:</span><span class="s2">,.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># -- a floating-rate class also takes its index (section 9 has every form)</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136B5K95"</span><span class="p">)</span>                                 <span class="c1"># Fannie Mae 2019-053 FA</span>
+<span class="n">cff</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cff</span><span class="o">.</span><span class="n">to_text</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"FA accrual:"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">payment_terms</span><span class="p">()[</span><span class="s2">"accrual"</span><span class="p">],</span> <span class="s2">"| coupon rule:"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">rate_terms</span><span class="p">()[</span><span class="s2">"rule"</span><span class="p">])</span>
+
+<span class="c1"># -- an accrual class: its interest is added to its balance, not paid in cash</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">deal</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">)</span>
+<span class="n">cz</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Z: first accretion"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cz</span><span class="o">.</span><span class="n">accretion</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"| cash"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cz</span><span class="o">.</span><span class="n">cash</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"| interest paid"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cz</span><span class="o">.</span><span class="n">interest</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">2</span><span class="p">))</span>
+
+<span class="c1"># -- the same deal's other classes reuse the run: the whole deal is projected once per scenario (07_scenarios.py)</span>
+
+<span class="c1"># -- a group's collateral: what it pays the trust before the payment rules split it (section 7, "A group's collateral")</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2021-011"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>                       <span class="c1"># pays D, BA and C</span>
+<span class="n">gc</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">gc</span><span class="o">.</span><span class="n">to_text</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>                                       <span class="c1"># the guide prints this table</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"group 2 WAL"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">gc</span><span class="o">.</span><span class="n">wal</span><span class="p">(),</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"| first cpr"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">gc</span><span class="o">.</span><span class="n">cpr</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
+</code></pre></div><h2>What it prints</h2><div class="output"><div class="highlight"><pre><span></span><code>Fannie Mae 2025-060 BP 3136BWZ66  settle 2026-11-02  state month 202609  speed cpr 8
+face at settlement 15,429,523.52  accrued interest 2,142.99  (dollars)
+period       date   coupon        begin bal        principal         interest             cash          end bal
+     3 2026-12-28   5.0000    15,429,523.52       154,481.72        64,289.68       218,771.40    15,275,041.80
+     4 2027-01-25   5.0000    15,275,041.80       153,387.51        63,646.01       217,033.52    15,121,654.29
+     5 2027-02-25   5.0000    15,121,654.29       152,300.90        63,006.89       215,307.80    14,969,353.38
+... 172 more payments
+ total                                         15,429,523.52     4,493,024.00    19,922,547.52                 
+Fannie Mae 2025-060 BP 3136BWZ66  settle 2026-11-02  state month 202609  speed cpr 8
+face at settlement 15,429,523.52  accrued interest 0.013889  (per 100 of face at settlement)
+period       date   coupon    begin bal    principal     interest         cash      end bal
+     3 2026-12-28   5.0000   100.000000     1.001209     0.416667     1.417875    98.998791
+     4 2027-01-25   5.0000    98.998791     0.994117     0.412495     1.406612    98.004674
+     5 2027-02-25   5.0000    98.004674     0.987075     0.408353     1.395427    97.017600
+... 172 more payments
+ total                                    100.000000    29.119655   129.119655             
+WAL 5.89 years
+dates: [datetime.date(2026, 12, 28), datetime.date(2027, 1, 25), datetime.date(2027, 2, 25)]
+principal per 100: [1.0012, 0.9941, 0.9871]
+coupon: [5.0, 5.0, 5.0]
+totals: {'principal': 15429523.52, 'interest': 4493024.0, 'accretion': 0.0, 'cash': 19922547.52}
+face at settlement 15,429,523.52 | accrued 2142.99 | note: None
+first row: {'period': 3, 'date': datetime.date(2026, 12, 28), 'accrual_start': datetime.date(2026, 11, 1), 'accrual_end': datetime.date(2026, 11, 30), 'coupon': 5.0, 'principal': 1.0012086266405187, 'interest': 0.4166666666666667}
+wrote bp_cashflows.csv to the temp folder ( 175 rows )
+{'agency': 'FNM', 'family': 'remic', 'pay_day': 25, 'accrual': 'delay', 'accrual_period': 'the calendar month before the payment month', 'record_date': 'the last day of the month before the payment month', 'day_count': '30/360', 'business_day_roll': 'next business day (weekends, Federal Reserve holidays)', 'delay_days_stated': None, 'index_code': None}
+settle 2026-10-30: first payment 2026-11-25, accrued 62,773.35, face 15,585,107.11
+settle 2026-11-02: first payment 2026-12-28, accrued 2,142.99, face 15,429,523.52
+Fannie Mae 2019-053 FA 3136B5K95  settle 2026-11-02  state month 202609  speed cpr 8  index SOFR30A 3.65 (given)
+face at settlement 13,378,588.38  accrued interest 1,547.64  (dollars)
+period       date   coupon        begin bal        principal         interest             cash          end bal
+     3 2026-12-28   4.1645    13,378,588.38       145,217.73        46,429.05       191,646.78    13,233,370.66
+     4 2027-01-25   4.1645    13,233,370.66       144,104.46        45,925.09       190,029.55    13,089,266.19
+... 193 more payments
+ total                                         13,378,588.38     3,062,117.72    16,440,706.10                 
+FA accrual: delay | coupon rule: index
+Z: first accretion 26942.44 | cash 0.0 | interest paid 0.0
+Fannie Mae 2021-011 group 2  collateral  settle 2026-11-02  state month 202609  speed cpr 8
+balance at settlement 32,426,838.98  (dollars)
+period       date    rate        begin bal        scheduled          prepaid        principal         interest             cash          end bal    cpr
+     3 2026-12-28  3.0000    32,426,838.98        85,558.73       223,943.40       309,502.13        81,067.10       390,569.22    32,117,336.86   8.00
+     4 2027-01-25  3.0000    32,117,336.86        85,232.42       221,802.55       307,034.97        80,293.34       387,328.31    31,810,301.89   8.00
+     5 2027-02-25  3.0000    31,810,301.89        84,907.36       219,678.77       304,586.13        79,525.75       384,111.88    31,505,715.76   8.00
+... 271 more months
+ total                                        13,765,673.23    18,661,165.75    32,426,838.98     6,771,897.78    39,198,736.76                 
+group 2 WAL 7.02 | first cpr 8.0
+</code></pre></div></div>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../examples/collateral/"><span>Previous</span>2. Collateral</a><a class="next" href="../../examples/prepay-models/"><span>Next</span>4. Prepayment models</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

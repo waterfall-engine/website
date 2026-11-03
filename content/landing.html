@@ -1,0 +1,41 @@
+<main class="landing">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Agency CMO analytics</h1>
+      <p class="lead">Class-level cashflows, price/yield, WAL and duration for Ginnie Mae, Fannie Mae and Freddie Mac REMICs, modelled from each deal's own payment rules.</p>
+      <p class="cta"><a class="button" href="guide/">Read the user's guide</a> <a class="button secondary" href="examples/">See it run</a> <a class="button secondary" href="https://github.com/waterfall-engine">GitHub</a></p>
+    </div>
+  </section>
+
+  <section class="wrap features">
+    <h2>What it does</h2>
+    <ul class="feature-grid">
+      <li><strong>Look up any class by CUSIP</strong> and see its deal, group, current balance, factor and collateral.</li>
+      <li><strong>Project class cashflows</strong> month by month on the agency's payment dates: principal, interest, accretion and balances.</li>
+      <li><strong>Price and yield</strong>: price from yield, yield from price, discount margin, WAL, modified and Macaulay duration, convexity.</li>
+      <li><strong>Floating and inverse coupons</strong> set from your own index paths (SOFR and others), with each class's caps, floors and multipliers applied.</li>
+      <li><strong>Your own prepayment assumptions</strong>: a flat CPR or PSA, a CPR or SMM vector, different speeds for each collateral pool, or your own prepayment model.</li>
+      <li><strong>Re-REMICs</strong>: groups backed by other deals' classes are projected through every layer down to the pools underneath.</li>
+      <li><strong>Scenario runs</strong>: build a deal once, then run many speed and rate scenarios quickly.</li>
+    </ul>
+  </section>
+
+  <section class="wrap sample">
+    <h2>A typical session</h2>
+    <p>A typical session goes from a CUSIP to dated cashflows and a yield in a few calls.</p>
+    ${code_sample}
+    <p class="more"><a href="guide/quick-start/">Quick start in the user's guide</a></p>
+  </section>
+
+  <section class="wrap how">
+    <h2>How it works</h2>
+    <p>Each deal's principal and interest rules are modelled from that deal's own structure: sequential, pro rata, PAC and support schedules, accrual classes, exchangeable classes and notional IOs. Collateral is followed pool by pool from the agencies' monthly factor files, so projections start from current balances.</p>
+    <p class="more"><a href="validation/">The model against each deal's published tables</a></p>
+  </section>
+
+  <section class="wrap status">
+    <h2>Status</h2>
+    <p>In active development. Access is by arrangement. Get in touch if you would like to try it.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a></p>
+  </section>
+</main>

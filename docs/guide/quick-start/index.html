@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Quick start · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="A typical session goes from a CUSIP to dated cashflows and a yield in a few calls.">
+<link rel="canonical" href="https://waterfallengine.com/guide/quick-start/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="4. Quick start · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="A typical session goes from a CUSIP to dated cashflows and a yield in a few calls.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/quick-start/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li class="current"><a href="./">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>4. Quick start</h1>
+<p>A typical session goes from a CUSIP to dated cashflows and a yield in a few calls.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136BWZ66"</span><span class="p">)</span>                 <span class="c1"># the class behind a CUSIP: Fannie Mae 2025-060 BP, a 5% PAC</span>
+
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+
+<span class="n">cf</span><span class="o">.</span><span class="n">dates</span><span class="p">()</span>                     <span class="c1"># payment dates, on the deal's agency calendar</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">principal</span><span class="p">()</span>                 <span class="c1"># principal paid each date, in dollars</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">interest</span><span class="p">()</span>                  <span class="c1"># interest paid</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">cash</span><span class="p">()</span>                      <span class="c1"># interest + principal</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">principal</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>          <span class="c1"># any column per $100 of face at settlement</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">cf</span><span class="p">)</span>                      <span class="c1"># the rows as a table; cf.to_text(per=100)</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span>                       <span class="c1"># weighted average life, years from settlement</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mf">100.5</span><span class="p">)</span>    <span class="c1"># yield, durations, on the same settlement and speed</span>
+
+<span class="n">MORTGAGE_RATE</span> <span class="o">=</span> <span class="mf">7.0</span>                             <span class="c1"># today's 30-year mortgage rate, percent</span>
+<span class="n">AGENCY</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"FNM"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"FRE"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"GNM"</span><span class="p">:</span> <span class="mf">1.2</span><span class="p">}</span>   <span class="c1"># Fannie Mae and Freddie Mac pools alike; Ginnie Mae about 20% faster</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">my_model</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>               <span class="c1"># your prepayment model: called on every pool, returns its speed</span>
+    <span class="n">incentive</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"wac_now"</span><span class="p">]</span> <span class="o">-</span> <span class="n">MORTGAGE_RATE</span>                              <span class="c1"># the pool's rate less what its borrowers could refinance into</span>
+    <span class="n">level</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">incentive</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.5</span><span class="p">,</span> <span class="mf">12.5</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>    <span class="c1"># S-curve: CPR 50 bp out of the money, at the money, 100 and 200 bp in</span>
+    <span class="n">age</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"wala_now"</span><span class="p">]</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">361</span><span class="p">)</span>                        <span class="c1"># loan age in each projected month</span>
+    <span class="n">aging</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">age</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>              <span class="c1"># seasoning: ramps in over 12 months, full to 60, fades to half by 120</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="n">level</span> <span class="o">*</span> <span class="n">aging</span> <span class="o">*</span> <span class="n">AGENCY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"pool_agency"</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">)}</span>     <span class="c1"># a CPR vector: month 1 is the next payment</span>
+
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">my_model</span><span class="p">)</span>   <span class="c1"># WAL 5.14 years (5.89 at a flat 8%)</span>
+</code></pre></div>
+
+<p>The model is a stand-in with the usual parts: a piecewise S-curve in each pool's refinancing incentive against a 7% mortgage rate, an aging curve that ramps in over the first year and fades after the fifth, and an agency factor, Ginnie Mae pools paying 20% faster than Fannie Mae's and Freddie Mac's. Every pool gets its own CPR vector. BP's pools carry 6.8 to 6.9% rates, a little out of the money at 7%, so they start near 11% CPR and slow as they age. <a href="../../guide/cashflow-projections/">Section 7</a> covers what a model is given and what it may return. Each step is covered below. A floating-rate class runs at today's index levels unless you give your own, as shown in <a href="../../guide/floating-rate-classes-and-indices/">section 9</a>. The package reads its databases lazily, so the first call on a deal takes a moment and later calls are fast.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/concepts/"><span>Previous</span>3. Concepts</a><a class="next" href="../../guide/deals-groups-and-classes/"><span>Next</span>5. Deals, groups and classes</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,19 @@
+$ python3 examples/deal_page.py 3136B5K95
+3136B5K95 -> Fannie Mae 2019-053 class FA (group 1)
+FNM:2019-053   Fannie Mae 2019-053 SF   closed 2019-08-30   original 100,000,000   1 group(s)   coverage full
+state as of 202609   current 13,672,272   factor 0.136723
+
+Group 1: original 100,000,000  collateral 100,000,000 (loans)   current 13,672,272 as of 202609
+  CPR 1m 2.9% 3m 10.0% 6m 10.9% 12m - (pool, wac 5.121, 175m left)
+  Class  CUSIP      Kind     Type                  Coupon        Original         Current     Factor  Final
+> FA     3136B5K95  regular  PT/FLT/AFC                 -     100,000,000      13,672,272   0.136723  2049-09
+  IA     3136B5L29  regular  NTL/WAC/IO                 -    100,000,000n      13,672,272   0.136723  2049-09
+
+No group: R (residual)
+
+Index SOFR30A (SOFR30A Index): 1 class(es); printed LIBOR_1M (US0001M Index), now SOFR30A + 0.11448
+Index CMT_1Y (H15T1Y Index): ARM pools of group(s) 1 -- optional, held at its current level when not given
+Index TERM_SOFR_12M (TSFR12M Index): ARM pools of group(s) 1 -- optional, held at its current level when not given
+Index TERM_SOFR_6M (TSFR6M Index): ARM pools of group(s) 1 -- optional, held at its current level when not given
+
+* initial rate of a floating / weighted-average class;  n = notional

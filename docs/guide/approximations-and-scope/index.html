@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. Approximations and scope · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="A few cases are approximated or not yet covered; where a projection approximates, the class&#x27;s note says so.">
+<link rel="canonical" href="https://waterfallengine.com/guide/approximations-and-scope/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="16. Approximations and scope · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="A few cases are approximated or not yet covered; where a projection approximates, the class&#x27;s note says so.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/approximations-and-scope/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li class="current"><a href="./">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>16. Approximations and scope</h1>
+<p>A few cases are approximated or not yet covered; where a projection approximates, the class's <code>note</code> says so.</p>
+<ul>
+<li><strong>Classes without cashflows.</strong> A small share of outstanding classes, mostly older Freddie exchange classes whose combinations were not read, are not projected: <code>k.cashflows()</code> raises <code>ProjectionError</code> saying why. So is a class whose balance at the state month is not in your class factor files, such as a Freddie 75-day class when the state month is the first month your files cover: the error names its group and the first month on file, and the group runs from the next state month. A class the deal has issued but not yet paid at the state month starts at its face.</li>
+<li><strong>Collateral not on file.</strong> A group whose collateral the prospectus does not describe is projected as a pass-through of its classes at the highest class coupon plus 0.50%, and every class in it carries a note.</li>
+<li><strong>Unread coupon rules.</strong> A small number of classes have no coupon rule read: mostly Ginnie multifamily WAC and IO classes with one-off formulas, plus a few Fannie Mae and Freddie Mac floaters and inverses; they are projected at their latest reported coupon, with a <code>note</code>.</li>
+<li><strong>Speed-keyed structures.</strong> Jump and gate rules tied to a single prepayment speed use the scenario's average CPR over the first 60 months; Ginnie multifamily groups take one flat CPR from a vector.</li>
+<li><strong>Not supported.</strong> Ginnie reverse-mortgage (HECM) REMICs.</li>
+<li><strong>Pool balances inside a sized subgroup.</strong> <code>pools()</code> shares a group's current balance among its listed pools by listed balance times current factor; the engine sizes a subgroup from the circular's assumed rows, aged, when the pool files do not add up to the group, so a pool's balance as a collateral component can differ from its <code>balance_now</code> (Fannie Mae 2021-011 group 2: BM5024 is 3,733,968 in <code>pools()</code> and 6,364,633 as a component). The exact split needs each pool's factor at the deal's closing, which the agencies' monthly files do not carry (<a href="../../guide/deals-groups-and-classes/#collateral-and-pools">section 5.2</a>).</li>
+</ul>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/performance/"><span>Previous</span>15. Performance</a><a class="next" href="../../guide/monthly-updates/"><span>Next</span>Appendix A. Monthly updates</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

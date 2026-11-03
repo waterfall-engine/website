@@ -1,0 +1,31 @@
+{'rule': 'index', 'effective_index': 'SOFR30A', 'const': 1.35, 'mult': 1.0, 'cap': 6.5, 'floor': 1.35, 'delay_days': 0}
+FA at SOFR30A 3.65: 5.0
+a fixed class has no rule: None
+deal indices: [('SOFR30A', 'SOFR30A Index', 'required', ['FA']), ('CMT_1Y', 'H15T1Y Index', 'optional', []), ('TERM_SOFR_12M', 'TSFR12M Index', 'optional', []), ('TERM_SOFR_6M', 'TSFR6M Index', 'optional', [])]
+today's levels: {'SOFR30A': (3.64319, '202610'), 'TERM_SOFR_1M': (3.65245, '202610'), 'CMT_1Y': (3.625, '202610')}
+  left out             FA coupon, first 3 payments: [4.158, 4.158, 4.158]  index_used: {'source': 'current', 'level': 3.64319, 'as_of': '202609', 'from': 'floater coupons on the latest tapes', 'first': 3.64319}
+  a level              FA coupon, first 3 payments: [4.164, 4.164, 4.164]  index_used: {'source': 'given', 'first': 3.65}
+  monthly levels       FA coupon, first 3 payments: [4.064, 4.064, 4.064]  index_used: {'source': 'given', 'first': 3.65}
+  a dated series       FA coupon, first 3 payments: [3.914, 3.914, 3.914]  index_used: {'source': 'given', 'first': 3.4}
+  a function           FA coupon, first 3 payments: [4.014, 4.014, 4.014]  index_used: {'source': 'given', 'first': 3.5}
+  a ticker, any case   FA coupon, first 3 payments: [4.164, 4.164, 4.164]  index_used: {'source': 'given', 'first': 3.65}
+  Market, fill=basis   FA coupon, first 3 payments: [4.164, 4.164, 4.164]  index_used: {'source': 'given', 'first': 3.65}
+misspelt: unknown index 'SOFR3OA'; did you mean SOFR30A? -- remic.indices() lists them
+fill=error: index projection needed for SOFR30A (SOFR30A Index); pass index={name: rate or [monthly ra
+printed index LIBOR_1M -> effective SOFR30A + 0.11448 | lesser of LIBOR + 40 basis points or the Weighted Average MBS Pass-Through Rate
+31371MFZ5 6.707 5.972 {'index': 'TERM_SOFR_12M', 'index_description': '1-year LIBOR, now its cash fallback (12-month Term SOFR + 0.71513)', 'mortgage_margin': 2.25, 'mbs_margin': 1.75, 'months_to_next_reset': 10, 'next_reset': '2027-07', 'life_ceiling': 10.113}
+  SOFR30A required ['AF'] [] None
+  TERM_SOFR_12M optional [] ['1'] 176
+  CMT_1Y optional [] ['1'] 67
+  TERM_SOFR_6M optional [] ['1'] 33
+AI needs ['SOFR30A'] | ARM indices behind it ['CMT_1Y', 'TERM_SOFR_12M', 'TERM_SOFR_6M']
+  AI coupons months 1,7,13,19,25,37: [1.435, 1.468, 1.439, 1.439, 1.438, 1.437] total interest 1,428,960
+  AI coupons months 1,7,13,19,25,37: [1.407, 0.47, 0.229, 0.22, 0.209, 0.184] total interest 250,198
+  AI coupons months 1,7,13,19,25,37: [1.435, 1.672, 1.768, 2.484, 2.619, 3.072] total interest 2,702,893
+WI needs ['SOFR30A'] | ARM indices ['CMT_1Y']
+  WI coupons months 1,3,6,9,12,24,36: [1.343, 1.344, 1.344, 1.345, 1.346, 1.349, 1.353]
+  WI coupons months 1,3,6,9,12,24,36: [2.166, 2.166, 2.166, 2.166, 3.084, 3.224, 3.228]
+  TI coupon at SOFR30A 1.0 -> 0.087
+  TI coupon at SOFR30A 3.65 -> 0.087
+  TI coupon at SOFR30A 6.0 -> 0.073
+WACR - weighted average rate of AB, AE, AH, AJ, B, BC, C, VA (AB at lesser of (WACR, 2.75%); AE at lesser of (WACR, 2.75%); AH at lesser of (WACR, 2.9%))

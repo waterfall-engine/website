@@ -1,0 +1,10 @@
+price 100.5 -> yield               {'price': 100.5, 'accrued_interest': 0.0139, 'dirty_price': 100.5139, 'yield': 4.8749, 'wal': 5.8872, 'modified_duration': 4.7408, 'convexity': 37.816}
+yield 5.0 -> price                 {'price': 99.9066, 'accrued_interest': 0.0139, 'dirty_price': 99.9205, 'yield': 5.0, 'wal': 5.8872, 'modified_duration': 4.7217, 'convexity': 37.5639}
+full output keys: ['accrued_interest', 'class', 'convexity', 'dirty_price', 'face', 'first_payment', 'last_payment', 'macaulay_duration', 'modified_duration', 'n_payments', 'notional', 'price', 'settle', 'wal', 'yield', 'yield_monthly']
+FA dm 45 -> price                  {'price': 100.0208, 'accrued_interest': 0.0116, 'dirty_price': 100.0324, 'yield': 4.1352, 'wal': 5.5593, 'modified_duration': 4.6463, 'convexity': 36.7042, 'dm': 45}
+FA price 99.5 -> dm                {'price': 99.5, 'accrued_interest': 0.0116, 'dirty_price': 99.5116, 'yield': 4.2477, 'wal': 5.5593, 'modified_duration': 4.6293, 'convexity': 36.4791, 'dm': 56.0621}
+   {'speed': 'cpr 4', 'price': 100.5, 'yield': 4.928, 'wal': 9.214, 'modified_duration': 6.764, 'dm': None, 'first_payment': '2026-12-28', 'last_payment': '2047-02-25'}
+   {'speed': 'cpr 8', 'price': 100.5, 'yield': 4.875, 'wal': 5.887, 'modified_duration': 4.741, 'dm': None, 'first_payment': '2026-12-28', 'last_payment': '2041-06-25'}
+   {'speed': 'cpr 15', 'price': 100.5, 'yield': 4.803, 'wal': 3.918, 'modified_duration': 3.37, 'dm': None, 'first_payment': '2026-12-28', 'last_payment': '2036-12-26'}
+   {'speed': 'cpr 25', 'price': 100.5, 'yield': 4.65, 'wal': 2.301, 'modified_duration': 2.093, 'dm': None, 'first_payment': '2026-12-28', 'last_payment': '2032-11-26'}
+effective duration: {'class': 'BP', 'yield': 5.0, 'shift_bp': 25, 'price_down': 100.7786, 'price_up': 98.5848, 'price_base': 99.6817, 'effective_duration': 4.4017, 'effective_convexity': 0.0}

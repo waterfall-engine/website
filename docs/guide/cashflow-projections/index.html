@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Cashflow projections · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="For one class, cashflows() takes the settlement date and the scenario and returns the class&#x27;s cashflows.">
+<link rel="canonical" href="https://waterfallengine.com/guide/cashflow-projections/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="7. Cashflow projections · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="For one class, cashflows() takes the settlement date and the scenario and returns the class&#x27;s cashflows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/cashflow-projections/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li class="current"><a href="./">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>7. Cashflow projections</h1>
+<p>For one class, <code>cashflows()</code> takes the settlement date and the scenario and returns the class's cashflows.</p>
+<div class="highlight"><pre><span></span><code><span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+
+<span class="n">f</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136B5K95"</span><span class="p">)</span>                   <span class="c1"># a floating-rate class also takes its index</span>
+<span class="n">cff</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">})</span>
+</code></pre></div>
+
+<p><strong>Printing.</strong> <code>print(cf)</code> shows the rows in dollars. <code>cf.to_text(per=100)</code> shows them per $100 of face at settlement, and <code>per=1</code> per dollar of face. Face is the class's balance at settlement (a notional class's notional), the same basis price is quoted on. <code>n=12</code> limits the print to the first 12 payments.</p>
+<div class="highlight"><pre><span></span><code>Fannie Mae 2025-060 BP 3136BWZ66  settle 2026-11-02  state month 202609  speed cpr 8
+face at settlement 15,429,523.52  accrued interest 2,142.99  (dollars)
+period       date   coupon        begin bal        principal         interest             cash          end bal
+     3 2026-12-28   5.0000    15,429,523.52       154,481.72        64,289.68       218,771.40    15,275,041.80
+     4 2027-01-25   5.0000    15,275,041.80       153,387.51        63,646.01       217,033.52    15,121,654.29
+     5 2027-02-25   5.0000    15,121,654.29       152,300.90        63,006.89       215,307.80    14,969,353.38
+... 172 more payments
+ total                                         15,429,523.52     4,493,024.00    19,922,547.52
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>Fannie Mae 2025-060 BP 3136BWZ66  settle 2026-11-02  state month 202609  speed cpr 8
+face at settlement 15,429,523.52  accrued interest 0.013889  (per 100 of face at settlement)
+period       date   coupon    begin bal    principal     interest         cash      end bal
+     3 2026-12-28   5.0000   100.000000     1.001209     0.416667     1.417875    98.998791
+     4 2027-01-25   5.0000    98.998791     0.994117     0.412495     1.406612    98.004674
+     5 2027-02-25   5.0000    98.004674     0.987075     0.408353     1.395427    97.017600
+... 172 more payments
+ total                                    100.000000    29.119655   129.119655
+</code></pre></div>
+
+<p>The settlement date and the payment dates are different things. The settlement date is the trade's: the day the buyer owns the class, whether for a purchase, a sale or a mark. The payment dates are the deal's: Fannie Mae pays on the 25th, Freddie Mac on the 15th or the 25th by deal family, Ginnie Mae on the 16th or the 20th by collateral type, each rolled to the next business day. Here December 28 is the 25th rolled past a weekend and Christmas.</p>
+<p>The settlement date decides which payments are the buyer's and the accrued interest. A buyer settling on November 2 is not the holder of record at the end of October, so November's payment goes to the seller and the first payment delivered is December's. Interest accrues to the buyer from November 1: one day, which is 0.013889 per 100 at 5%. The face at settlement is the balance after November's payment. Cash is interest plus principal. An accrual class's accretion shows in its own column and is not cash.</p>
+<p><strong>The columns.</strong> Each column is one call, a list with one value per payment. Money columns take <code>per</code> the same way as the printout.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cf.dates()</code></td>
+<td>Payment dates</td>
+</tr>
+<tr>
+<td><code>cf.principal(per=None)</code></td>
+<td>Principal paid</td>
+</tr>
+<tr>
+<td><code>cf.interest(per=None)</code></td>
+<td>Interest paid in cash</td>
+</tr>
+<tr>
+<td><code>cf.cash(per=None)</code></td>
+<td>Interest + principal</td>
+</tr>
+<tr>
+<td><code>cf.accretion(per=None)</code></td>
+<td>Interest added to the balance of an accrual class</td>
+</tr>
+<tr>
+<td><code>cf.beginning_balance(per=None)</code>, <code>cf.ending_balance(per=None)</code></td>
+<td>Balance before and after each payment</td>
+</tr>
+<tr>
+<td><code>cf.coupon()</code></td>
+<td>The coupon rate applied each period, in percent</td>
+</tr>
+<tr>
+<td><code>cf.totals(per=None)</code></td>
+<td>Sums of principal, interest, accretion and cash</td>
+</tr>
+<tr>
+<td><code>cf.wal()</code></td>
+<td>Weighted average life of the principal, in years from settlement</td>
+</tr>
+<tr>
+<td><code>cf.column(name, per=None)</code></td>
+<td>Any of the above by name, plus <code>accrual_start</code>, <code>accrual_end</code>, <code>period</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>As rows.</strong> <code>cf.rows()</code> and <code>cf.rows(per=100)</code> return the rows as dicts, and <code>cf.to_dataframe(per=100)</code> and <code>cf.to_csv(path, per=100)</code> export them. <code>cf.face</code>, <code>cf.accrued_interest</code> and <code>cf.note</code> carry the rest.</p>
+<p>The class runs its whole deal once per scenario and keeps the last few runs, so the deal's other classes and its groups reuse a run on the same scenario.</p>
+<p><strong>A group's collateral.</strong> <code>g.cashflows()</code> gives what a group's collateral pays into the trust each month, before the payment rules divide it among the classes: principal, split into scheduled and prepaid, and interest at the collateral's net rate. It takes the same settlement date, speed and index as a class. Fannie Mae 2021-011 group 2 pays D, BA and C:</p>
+<div class="highlight"><pre><span></span><code><span class="n">g</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2021-011"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">to_text</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>Fannie Mae 2021-011 group 2  collateral  settle 2026-11-02  state month 202609  speed cpr 8
+balance at settlement 32,426,838.98  (dollars)
+period       date    rate        begin bal        scheduled          prepaid        principal         interest             cash          end bal    cpr
+     3 2026-12-28  3.0000    32,426,838.98        85,558.73       223,943.40       309,502.13        81,067.10       390,569.22    32,117,336.86   8.00
+     4 2027-01-25  3.0000    32,117,336.86        85,232.42       221,802.55       307,034.97        80,293.34       387,328.31    31,810,301.89   8.00
+     5 2027-02-25  3.0000    31,810,301.89        84,907.36       219,678.77       304,586.13        79,525.75       384,111.88    31,505,715.76   8.00
+... 271 more months
+ total                                        13,765,673.23    18,661,165.75    32,426,838.98     6,771,897.78    39,198,736.76
+</code></pre></div>
+
+<p>The rows start at the first distribution on or after settlement, on the deal's payment dates. The balance is the collateral's, which the group's classes add up to. <code>rate</code> is the net rate the collateral pays the trust: its pools' pass-through rate (3% here), the same rate a class paid at "the weighted average rate of the collateral" reads. <code>cpr</code> is each month's prepayments as an annual rate, so it gives back the speed you set.</p>
+<p>The classes are paid exactly this principal, month by month: on December 28, 2026, group 2's classes receive $309,502.13 of principal between them, the collateral's figure above. The classes' interest is paid out of the collateral's, each at its own coupon.</p>
+<p><code>cf.rows()</code> returns the rows as dictionaries (the rate under <code>net_rate</code>), and <code>cf.rows(per=100)</code> per $100 of balance at settlement. <code>cf.principal()</code>, <code>cf.scheduled()</code>, <code>cf.prepaid()</code>, <code>cf.interest()</code> and <code>cf.cpr()</code> return one column each; <code>cf.totals()</code> and <code>cf.wal()</code> give the sums and the weighted average life (7.02 years here). <code>cf.to_dataframe()</code> and <code>cf.to_csv(path)</code> export the rows. On the command line, <code>python3 -m remic cashflow FNM:2021-011 --settle 2026-11-02 --cpr 8 --group 2</code> prints the same table.</p>
+<p>A re-REMIC group's collateral is classes of other deals, and the principal they pay has no scheduled part of its own. For such a group the scheduled, prepaid and cpr columns are empty (<code>None</code>), and a note under the table says so. A group whose classes have all paid off has no collateral cashflows, and <code>g.cashflows()</code> raises <code>ProjectionError</code> saying so.</p>
+<p><strong>Speed.</strong> There is no default: you always pass one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flat CPR, in percent</td>
+<td><code>{"cpr": 8}</code></td>
+</tr>
+<tr>
+<td>Flat PSA</td>
+<td><code>{"psa": 150}</code></td>
+</tr>
+<tr>
+<td>Flat SMM, a fraction of the balance (monthly)</td>
+<td><code>{"smm": 0.006924}</code></td>
+</tr>
+<tr>
+<td>CPR vector, one value per month (the last repeats)</td>
+<td><code>{"cpr": [6, 7, 8, 9, 10]}</code></td>
+</tr>
+<tr>
+<td>SMM vector, fractions of the balance</td>
+<td><code>{"smm": [0.005, 0.006, 0.007]}</code></td>
+</tr>
+<tr>
+<td>Per group or leaf, with a default</td>
+<td><code>{"1": {"cpr": 6}, "FNM:2019-053/1": {"psa": 200}, "default": {"cpr": 10}}</code></td>
+</tr>
+<tr>
+<td>Your prepayment model: a function called with every pool, returning its speed (below)</td>
+<td><code>speed=my_model</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Your prepayment model.</strong> This is the usual way to set speeds: write a function that takes a pool and returns its speed, and pass the function itself as the speed. You do not need to know which groups or pools back the class. The engine calls the function on every collateral component of the deal, runs each at its own speed, adds them up per subgroup and group, and runs each group's payment rules. It then builds every class from that run: a class with its own group from its group's rules, an exchange class from the classes it is exchanged from, a notional class from what its notional follows, a re-REMIC class through each held certificate. Here the model of <a href="../../guide/quick-start/">section 4</a> runs Fannie Mae 2021-011: each of group 2's 25 pools gets the CPR vector its own WAC, age and agency give it, and every class comes from the one run:</p>
+<div class="highlight"><pre><span></span><code><span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2021-011"</span><span class="p">)</span>      <span class="c1"># group 2: 25 pools in subgroups 2A, 2B and 2C</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"D"</span><span class="p">,</span> <span class="s2">"BA"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">):</span>       <span class="c1"># my_model as section 4 defines it, called on each of the 25 pools</span>
+    <span class="n">cf</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">my_model</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: WAL </span><span class="si">{</span><span class="n">cf</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> years, unretired </span><span class="si">{</span><span class="n">cf</span><span class="o">.</span><span class="n">rows</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s1">'ending_balance'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>D: WAL 8.80 years, unretired 0
+BA: WAL 8.38 years, unretired 0
+C: WAL 9.40 years, unretired 0
+</code></pre></div>
+
+<p>The pool <code>p</code> the model receives is a collateral component: a dictionary with the same keys for every pool:</p>
+<ul>
+<li><code>key</code>, <code>pool_key</code>, <code>kind</code>, <code>deal_id</code>, <code>group</code>, <code>subgroup</code>, <code>pool_id</code>, <code>cusip</code>, <code>program</code></li>
+<li><code>balance_now</code>, <code>wac_now</code>, <code>wam_now</code>, <code>wala_now</code>, <code>as_of</code>; the same current figures are also under <code>balance</code>, <code>wac</code>, <code>wam</code> and <code>wala</code> (in a pool from <code>pools()</code> those four are the figures at issuance; a component's are the engine's sizing of the pool, <a href="../../guide/deals-groups-and-classes/">section 5</a>)</li>
+<li><code>pass_through_rate</code>, <code>original_term</code>, <code>issue_date</code>, <code>product</code>, <code>pool_agency</code>, <code>prefix</code>, <code>security_type</code></li>
+<li><code>is_arm</code>, <code>arm</code> (the reset terms)</li>
+<li><code>program</code>, <code>pool_type</code>, <code>issue_type</code>, <code>term</code>, <code>rate_type</code>, <code>arm_type</code>, <code>features</code>: what kind of pool it is, in words (<a href="../../guide/deals-groups-and-classes/#collateral-and-pools">section 5.2</a>)</li>
+<li><code>level</code>, <code>share</code></li>
+<li><code>attributes</code>, <code>mix</code>, <code>multifamily</code>: what the agencies' pool files disclose about the pool, every field in <a href="../../guide/deals-groups-and-classes/">section 5</a>'s tables (<code>None</code> when the pool is not in your files)</li>
+<li>for a group the engine runs as one component (<code>kind</code> <code>group</code>): <code>attributes</code>, the group's pools added up as <code>col.attributes()</code> gives them, so a model reading <code>fico</code> or <code>avg_loan_amount</code> sees the group's figures (its <code>servicers</code> are shares, where a pool's <code>servicer</code> is a name); <code>mix</code>, the group's pools added up as <code>col.mix()</code> gives them; <code>loans</code>, a multifamily group's loans as <code>col.loans()</code> gives them; <code>pools</code>, its listed pools as <code>col.pools()</code> gives them, each with its own <code>attributes</code>, <code>mix</code> and <code>multifamily</code></li>
+</ul>
+<p><strong>What moves speeds.</strong> The speed function is where the collateral attributes of <a href="../../guide/deals-groups-and-classes/#collateral-and-pools">section 5.2</a> do their work. The table lists the fields a model usually reads and the direction each is known to push prepayments; the size of every effect is the model's to decide, and <code>pool_speeds()</code> and <code>speeds_by()</code> (<a href="../../guide/current-state-and-speeds/">section 6</a>) show what this group's own pools have done by each of them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What the model reads</th>
+<th>From</th>
+<th>The usual direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wac_now</code> against today's mortgage rate, the refinancing incentive</td>
+<td>pool files</td>
+<td>The first-order driver: the further in the money, the faster, along an S-curve that flattens at both ends (<a href="../../guide/quick-start/">section 4</a>'s model)</td>
+</tr>
+<tr>
+<td><code>wala_now</code></td>
+<td>pool files</td>
+<td>Seasoning: speeds ramp up over the first one to two years; loans that stayed through earlier refinancing waves slow down (burnout)</td>
+</tr>
+<tr>
+<td><code>pool_agency</code>, <code>program</code>, <code>features</code></td>
+<td>pool files, prefix tables</td>
+<td>Ginnie Mae pools pay faster at the same incentive (FHA and VA streamline refinances, delinquent buyouts); high-balance loans refinance faster; re-performing, modified and buydown pools follow their own patterns</td>
+</tr>
+<tr>
+<td><code>attributes["avg_loan_amount"]</code></td>
+<td>pool files</td>
+<td>Larger loans refinance sooner: the saving per point of rate is larger and the fixed costs matter less</td>
+</tr>
+<tr>
+<td><code>attributes["fico"]</code>, <code>["ltv"]</code>, <code>["dti"]</code></td>
+<td>pool files</td>
+<td>Credit: high-FICO, low-LTV borrowers qualify to refinance; low FICO, high LTV and high DTI pay slower in the money and lean more on involuntary speed</td>
+</tr>
+<tr>
+<td><code>attributes["tpo_pct"]</code>, <code>mix["channel"]</code></td>
+<td>pool files, supplemental</td>
+<td>Broker and correspondent loans are solicited sooner and refinance faster than retail</td>
+</tr>
+<tr>
+<td><code>attributes["servicer"]</code></td>
+<td>pool files</td>
+<td>Servicers differ in how actively they solicit refinancing; the servicer is a known speed factor</td>
+</tr>
+<tr>
+<td><code>mix["occupancy"]</code>, <code>mix["purpose"]</code></td>
+<td>supplemental</td>
+<td>Investor and second-home loans pay slower; cash-out refinances tend to repeat</td>
+</tr>
+<tr>
+<td><code>mix["state"]</code></td>
+<td>supplemental</td>
+<td>Housing turnover and home-price trends differ by state, moving the speed that does not depend on rates</td>
+</tr>
+<tr>
+<td><code>mix["delinquency"]</code>, <code>attributes["invol_upb"]</code></td>
+<td>supplemental, pool files</td>
+<td>Delinquent loans do not refinance; serious delinquency turns into buyouts, which count as prepayments (Ginnie Mae above all)</td>
+</tr>
+<tr>
+<td><code>pool_speeds()</code>: the pool's own <code>cpr3</code>, <code>cpr6</code></td>
+<td>pool files</td>
+<td>What the pool has actually done; the best short-horizon anchor for a model, and the test of one</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Using the disclosures.</strong> A model can price a pool on its loan size, credit and mix, not only its WAC. Fannie Mae 2025-060 BP again, where loan size, FICO and investor share move a loan-attribute model. The attributes are the pool's figures as the agencies disclose them (averages and shares over its loans), not loan-by-loan data:</p>
+<div class="highlight"><pre><span></span><code><span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136BWZ66"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">loan_attr_model</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="n">cpr</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">"wac_now"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">3.5</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"attributes"</span><span class="p">]</span> <span class="ow">or</span> <span class="p">{}</span>              <span class="c1"># pool file: loan size, credit, servicer, ...</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"mix"</span><span class="p">]</span> <span class="ow">or</span> <span class="p">{}</span>                     <span class="c1"># supplemental file: % of balance by value</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"avg_loan_amount"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">400_000</span><span class="p">:</span>
+        <span class="n">cpr</span> <span class="o">*=</span> <span class="mf">1.25</span>                        <span class="c1"># larger loans refinance sooner</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fico"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">999</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">700</span><span class="p">:</span>
+        <span class="n">cpr</span> <span class="o">*=</span> <span class="mf">0.85</span>
+    <span class="n">cpr</span> <span class="o">*=</span> <span class="mi">1</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"occupancy"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span>   <span class="c1"># investor loans pay slower</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="n">cpr</span><span class="p">}</span>
+
+<span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">loan_attr_model</span><span class="p">)</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span>   <span class="c1"># 2.38 years (5.14 under section 4's my_model)</span>
+</code></pre></div>
+
+<p>A Ginnie Mae multifamily group is one component, so the model sees its loans together and can return a vector. Here each loan pays 1% CPR while its prepayment premium runs and 15% after, weighted by balance (Ginnie Mae 2024-036 A):</p>
+<div class="highlight"><pre><span></span><code><span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2024-036"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mf_model</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="p">[</span><span class="s2">"loans"</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="kc">None</span>                        <span class="c1"># not multifamily: left to the default</span>
+    <span class="n">y</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"as_of"</span><span class="p">][:</span><span class="mi">4</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"as_of"</span><span class="p">][</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">])</span>
+    <span class="n">loans</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s2">"loans"</span><span class="p">]</span> <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="s2">"now"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">x</span><span class="p">[</span><span class="s2">"now"</span><span class="p">][</span><span class="s2">"upb"</span><span class="p">]]</span>
+    <span class="n">tot</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"now"</span><span class="p">][</span><span class="s2">"upb"</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">loans</span><span class="p">)</span>
+    <span class="n">cpr</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">361</span><span class="p">):</span>                <span class="c1"># month t of the projection</span>
+        <span class="n">ym</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">12</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">free</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"now"</span><span class="p">][</span><span class="s2">"upb"</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">loans</span> <span class="k">if</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"now"</span><span class="p">][</span><span class="s2">"premium_end"</span><span class="p">]</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)[:</span><span class="mi">7</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">ym</span><span class="p">)</span>
+        <span class="n">cpr</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">14</span> <span class="o">*</span> <span class="n">free</span> <span class="o">/</span> <span class="n">tot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="n">cpr</span><span class="p">}</span>
+
+<span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"A"</span><span class="p">)</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">mf_model</span><span class="p">)</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span>   <span class="c1"># 10.35 years (4.13 at a flat 8%)</span>
+</code></pre></div>
+
+<p>The disclosure fields come only from the files you keep in your updates folder (<a href="../../guide/current-state-and-speeds/">section 6</a>). Without the supplemental files <code>mix</code> is <code>None</code>; without the multifamily file <code>multifamily</code> and each loan's <code>now</code> are <code>None</code>. A model should fall back when they are missing, as both models above do. Treat the fields as read-only: they are shared with <code>pools()</code>.</p>
+<p>The model returns any speed form in the table above, or <code>None</code> to leave a pool to a default. You name the convention:</p>
+<ul>
+<li><code>{"cpr": ...}</code>: annual CPR in percent (8 is 8%), the usual way to state an overall speed.</li>
+<li><code>{"smm": ...}</code>: the monthly rate as a fraction of the balance (0.006924 is 8% CPR), the usual way to state month-by-month speeds. SMMs the API reports (speed histories, cohorts) are fractions too.</li>
+<li><code>{"psa": ...}</code>: PSA in percent of the benchmark (150 is 150% PSA).</li>
+</ul>
+<p>Each can be one number or a monthly vector. Month 1 is the first payment after the state month, and the last value repeats. The same speeds in either convention give the same cashflows: 8% CPR and an SMM of 0.006924 give identical principal. A model may also mix the conventions across pools, and a vector changes the speed month by month exactly where it says. A step from 8% to 30% CPR at month 13 leaves the first 12 payments as they are at a flat 8%.</p>
+<p>A bare number is refused: the convention is always named. Values that cannot be right are errors: a CPR above 100, an SMM above 1. Values that look like another convention raise a <code>remic.SpeedWarning</code>, which warns but never stops the run:</p>
+<ul>
+<li>a CPR whose values are all below 1 (0.08: a fraction, or an SMM);</li>
+<li>an SMM whose typical value is above 0.2 (0.69: a percent);</li>
+<li>a PSA all below 5, or above 5000.</li>
+</ul>
+<p>Fast stretches stay quiet: 46% or 80% CPR, or an SMM spike to 0.12 for a few months, are real. A model applied to every pool warns once. <code>warnings.simplefilter("error", remic.SpeedWarning)</code> makes the warning an error.</p>
+<p>Where the prospectus lists no pools, the component is a subgroup or the whole group, and the same keys are present (<code>None</code> where not known). To inspect or adjust the speeds before a run, build them yourself: <code>sp = remic.Speeds.from_model(my_model, d.collateral_components(), default={"cpr": 8})</code>, or walk the pools with <code>for p in d.collateral_components(): sp[p["key"]] = my_model(p)</code>. Either gives the same cashflows as <code>speed=my_model</code>.</p>
+<p>A group with no collateral components of its own is one component, of kind <code>group</code>, keyed by the group (<code>FNM:2012-095/1</code>). That is a group holding certificates the engine runs as pass-throughs, or one whose prospectus gives no collateral. Its balance is the group's. For held certificates, its WAC, WAM and age are their collateral's, weighted by the face held and aged to the state month; with nothing on file they are <code>None</code>. A model called on it gives the group its own speed, and a paid-off group appears with a balance of 0.</p>
+<p>The model gives every pool a speed, so no <code>default</code> is needed. Two checks show the speeds reach the right classes. Giving every pool 8% CPR gives exactly the cashflows of the group run at 8%. With every pool at 8%, speeding up only subgroup 2C's two pools to 30% moves class C, which 2C pays, from 7.38 to 2.67 years, and leaves class D, paid by 2A, at 6.83.</p>
+<p><strong>Any class.</strong> The same call works for a class with no group of its own. Freddie Mac 5690 SB is an inverse IO made by exchange from classes in groups 2 and 4; BF and DF are classes of those groups. A call projects only the groups the class is figured from, here groups 2 and 4, so the model is called on their 26 components: 25 pools in group 2 and 1 in group 4, not the deal's other 87. The groups a class is figured from include those of the classes its notional follows, the components it is exchanged from and the classes its coupon is computed from, so every class's cashflows are the same as a run of the whole deal would give. The first call loads the deal (0.4 seconds on the MacBook Air of the timings below); later runs at new speeds take about 6 milliseconds.</p>
+<div class="highlight"><pre><span></span><code><span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FRE:5690"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"SB"</span><span class="p">,</span> <span class="s2">"BF"</span><span class="p">,</span> <span class="s2">"DF"</span><span class="p">):</span>
+    <span class="n">cf</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">my_model</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">})</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"interest </span><span class="si">{</span><span class="n">cf</span><span class="o">.</span><span class="n">totals</span><span class="p">()[</span><span class="s1">'interest'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"WAL </span><span class="si">{</span><span class="n">cf</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">cf</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"(notional)"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>SB interest 23,352,883 (notional)
+BF interest 50,834,153 WAL 10.48
+DF interest 10,142,819 WAL 10.52
+</code></pre></div>
+
+<p><strong>Setting speeds by hand.</strong> A model function covers every class, so most work needs nothing more. To set speeds on particular pools yourself, or to see what drives a class, list the components. <code>k.collateral_components()</code> lists the components behind a class, each with its key and its characteristics now: exactly the collateral the engine runs for the class, read off a run of the deal. <code>group.collateral().components()</code> gives one group's components and <code>d.collateral_components()</code> the whole deal's. <code>remic.Speeds</code> maps keys to speeds; the engine runs each component at its speed, adds them up to the group, and runs the group's payment rules.</p>
+<div class="highlight"><pre><span></span><code><span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2021-011"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"C"</span><span class="p">)</span>
+<span class="n">comps</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">collateral_components</span><span class="p">()</span>               <span class="c1"># group 2: 25 pools in subgroups 2A, 2B and 2C</span>
+<span class="n">comps</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="c1"># {'key': 'FNM:2021-011/2/pool:BM5024', 'kind': 'pool', 'subgroup': '2A', 'pool_id': 'BM5024', 'cusip': '3140J9SN2',</span>
+<span class="c1">#  'balance': 6364632.6, 'wac': 3.802, 'wam': 242, 'wala': 105, 'program': 'UMBS 30-year 3%', 'level': 0, 'share': 0.193,</span>
+<span class="c1">#  'as_of': '202609', 'basis': 'engine', ...}</span>
+
+<span class="n">sp</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">Speeds</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+<span class="n">sp</span><span class="p">[</span><span class="s2">"FNM:2021-011/2/pool:BM5024"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">12</span><span class="p">}</span>                 <span class="c1"># one pool, a constant</span>
+<span class="n">sp</span><span class="p">[</span><span class="s2">"FNM:2021-011/2/2B"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">]}</span>            <span class="c1"># a subgroup, a vector</span>
+<span class="n">sp</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">u</span><span class="p">:</span> <span class="n">u</span><span class="p">[</span><span class="s2">"wac"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">4.0</span><span class="p">,</span> <span class="p">{</span><span class="s2">"psa"</span><span class="p">:</span> <span class="mi">150</span><span class="p">})</span>        <span class="c1"># every pool meeting a rule</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">sp</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Which collateral is behind a class.</strong> Some classes have no single group, and <code>k.group</code> is <code>None</code> for them: an exchange class made from classes in several groups; a class the agencies label MULTIPLE, such as an interest-only class whose notional follows classes in two groups; and a residual class that belongs to the whole trust. An exchange class made from one group's classes carries that group. <code>k.groups()</code> lists the groups any class draws on, and <code>k.collateral_components()</code> the components behind them, so the same code serves every class.</p>
+<div class="highlight"><pre><span></span><code><span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FRE:5690"</span><span class="p">)</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"SB"</span><span class="p">)</span>                  <span class="c1"># an inverse IO, exchanged for BS (group 2) and DS (group 4)</span>
+<span class="n">k</span><span class="o">.</span><span class="n">group</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>               <span class="c1"># (None, ['2', '4'])</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">collateral_components</span><span class="p">())</span>         <span class="c1"># 26: 25 pools in group 2, 1 in group 4</span>
+<span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"R"</span><span class="p">)</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>               <span class="c1"># ['1', '2', '3', '4', '5']   the residual: the whole trust</span>
+<span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"BF"</span><span class="p">)</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>              <span class="c1"># ['2']                       a class with a group: just that group</span>
+</code></pre></div>
+
+<p><code>groups()</code> takes every group named by the class's components, by the classes it is exchanged from (followed through an exchange of an exchange), and by the classes or groups whose balances set its notional ("Group 3, 5 and 7 Assets"). A class with none of these on file gets <code>[]</code>, and <code>collateral_components()</code> raises <code>ValueError</code> naming it. These are mostly older Freddie exchange classes listed without their components, which the projection cannot produce either.</p>
+<p>Setting every one of SB's components to a speed gives exactly the cashflows of that speed passed flat:</p>
+<div class="highlight"><pre><span></span><code><span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FRE:5690"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"SB"</span><span class="p">)</span>
+<span class="n">comps</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">collateral_components</span><span class="p">()</span>               <span class="c1"># 26 pools: 25 in group 2, 1 in group 4</span>
+<span class="n">ix</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">}</span>
+<span class="n">interest</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">sp</span><span class="p">:</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">sp</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">ix</span><span class="p">)</span><span class="o">.</span><span class="n">totals</span><span class="p">()[</span><span class="s2">"interest"</span><span class="p">]</span>
+
+<span class="n">sp</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">Speeds</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+<span class="n">sp</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">u</span><span class="p">:</span> <span class="n">u</span><span class="p">[</span><span class="s2">"group"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"4"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">20</span><span class="p">})</span>     <span class="c1"># group 4's pool only</span>
+<span class="n">interest</span><span class="p">(</span><span class="n">sp</span><span class="p">)</span>                                                    <span class="c1"># 17,998,454  (19,724,789 at a flat 8%)</span>
+
+<span class="n">sp</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">Speeds</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="o">**</span><span class="p">{</span><span class="n">u</span><span class="p">[</span><span class="s2">"key"</span><span class="p">]:</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">20</span><span class="p">}</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">comps</span><span class="p">})</span>
+<span class="n">interest</span><span class="p">(</span><span class="n">sp</span><span class="p">),</span> <span class="n">interest</span><span class="p">({</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">20</span><span class="p">})</span>                             <span class="c1"># (9,315,842, 9,315,842)   every component at 20 = a flat 20</span>
+</code></pre></div>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Key</th>
+<th>Where it occurs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A pool</td>
+<td><code>FNM:2021-011/2/pool:BM5024</code></td>
+<td>Every group whose pools are listed: all three agencies</td>
+</tr>
+<tr>
+<td>A pool feeding a re-REMIC group</td>
+<td><code>FNM:2024-020/2&gt;FRE:4016/8/pool:A93706</code></td>
+<td>The pools under a re-REMIC group, tagged for that top group</td>
+</tr>
+<tr>
+<td>A held class run on its own terms</td>
+<td><code>FNM:2006-106/2&gt;FNM:2003-099/class:TK</code></td>
+<td>A held certificate the engine runs as a pass-through on its WAC and WAM: past the depth followed, or its deal not on file</td>
+</tr>
+<tr>
+<td>A subgroup</td>
+<td><code>GNM:2024-003/6/6A</code></td>
+<td>Groups whose collateral the prospectus splits into subgroups, where a subgroup has no listed pools</td>
+</tr>
+<tr>
+<td>A group</td>
+<td><code>FNM:2019-053/1</code>, or <code>1</code> for this deal's own group</td>
+<td>Every group; the leaf groups of a re-REMIC, tagged or not</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td><code>default</code></td>
+<td>Everything no finer key names</td>
+</tr>
+<tr>
+<td>A rep line</td>
+<td><code>FNM:2021-039/1/pool:MA4356/line:12</code></td>
+<td>A pool whose loans are on file, run with <code>collateral="lines"</code>: its loans grouped by rate, FICO, LTV, size, age and remaining term</td>
+</tr>
+</tbody>
+</table></div>
+<p>The finest key wins: pool, then subgroup, then group, then the top-level group the collateral feeds, then <code>default</code>. A group whose components all carry keys needs no group speed. What the engine runs can depend on the speeds: a held certificate sized at your speed can tip a group into a fallback, collateral at the classes' own terms. Such collateral runs at the group's own key if set, else at the month-by-month mean of the speeds you set on the group's components, never at the default ahead of your own speeds. Each component's level counts the held classes down from the top group; share is each component's share of the top group, a held pool's being its leaf group's share times its weight within the leaf (its balance stays its balance in its own deal). A key the deal does not have raises <code>ValueError</code> naming the deal's components. <code>deal.collateral_components()</code> lists every group's components at once.</p>
+<p><strong>A re-REMIC's components are its leaf groups' pools.</strong> The pools behind a re-REMIC group sit in other deals, one or more levels down (<a href="../../guide/deals-groups-and-classes/">section 5</a> walks one). <code>components()</code> returns the leaf groups' components with their <code>level</code> and their <code>share</code> of this group, so one speed set covers the whole tree and the engine rolls the leaves' cashflows up through each held class. <code>g.speed_keys()</code> lists the keys a per-group speed dict may name for group g, the group and the leaf groups under it, each with its share and measured CPRs.</p>
+<div class="highlight"><pre><span></span><code><span class="n">comps</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2024-020"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"GA"</span><span class="p">)</span><span class="o">.</span><span class="n">collateral_components</span><span class="p">()</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">comps</span><span class="p">),</span> <span class="p">{(</span><span class="n">u</span><span class="p">[</span><span class="s2">"deal_id"</span><span class="p">],</span> <span class="n">u</span><span class="p">[</span><span class="s2">"group"</span><span class="p">])</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">comps</span><span class="p">}</span>
+<span class="c1"># (68, {('FNM:2011-144', '8'), ('FNM:2011-124', '7')})      68 pools behind two leaf groups, three levels down</span>
+<span class="n">comps</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"key"</span><span class="p">],</span> <span class="n">comps</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"level"</span><span class="p">],</span> <span class="nb">round</span><span class="p">(</span><span class="n">comps</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"share"</span><span class="p">],</span> <span class="mi">4</span><span class="p">)</span>
+<span class="c1"># ('FNM:2024-020/1&gt;FNM:2011-124/7/pool:AH4795', 3, 0.0309)     the pool, tagged for group 1 at the top</span>
+<span class="n">sp</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">Speeds</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="o">**</span><span class="p">{</span><span class="s2">"FNM:2024-020/1&gt;FNM:2011-144/8"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">25</span><span class="p">}})</span>   <span class="c1"># all of that leaf group's pools</span>
+</code></pre></div>
+
+<p><strong>What the components are.</strong> Pools, for all three agencies. Fannie Mae and Freddie Mac disclose the pools behind each group in PoolTalk, and the circular often lists them too; Ginnie Mae lists them in each deal's Final Data Statement. The engine runs those pools one by one, each from its own WAC, remaining term and loan age in the monthly pool factor files at the state month, with its balance moved by its own factor; a pool not in your pool files takes its terms at issuance, aged from then. A group with no pool list on file, a few older deals, is one component per subgroup or one component for the group. Because the components are the rows the engine runs, giving every component the same speed reproduces the plain group speed to the cent. On the command line, <code>python3 -m remic components KEY</code> prints a group's components.</p>
+<p><strong>Loan-level collateral.</strong> Where the loans behind a pool are on file (<a href="../../guide/monthly-updates/">Appendix A</a>, <code>statedb loans</code>), <code>collateral="lines"</code> runs that pool as its rep lines instead of one row: the pool's loans grouped by note rate (to 1/8%), FICO band, LTV, loan size, age and remaining term, each line sized to its share of the pool and amortizing on its own rate and term. The model then sees each line, with <code>loans</code>, <code>fico</code>, <code>ltv</code>, <code>orig_amount</code> and <code>net_rate</code> beside the pool's fields, and <code>components(detail="lines")</code> lists them, keyed <code>FNM:2021-039/1/pool:MA4356/line:12</code>; a speed on the pool's key covers all its lines. Fannie Mae and Freddie Mac pools run as lines alike, in deals of either agency (a Fannie Mae deal holding Freddie Mac UMBS pools runs them on Freddie Mac's loans). A pool with no loans on file (a Mega, Super or Giant, a Fannie Mae MBS issued before 2013, a Freddie Mac PC issued before December 2005, a Ginnie Mae pool) stays one row, so a group can mix the two, and <code>kind</code> says which each component is.</p>
+<div class="highlight"><pre><span></span><code><span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2021-039"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"BT"</span><span class="p">)</span>                <span class="c1"># one pool, 51,644 loans on file</span>
+<span class="n">lines</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">collateral_components</span><span class="p">(</span><span class="n">detail</span><span class="o">=</span><span class="s2">"lines"</span><span class="p">)</span>          <span class="c1"># 3,941 rep lines</span>
+<span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="c1"># {'key': 'FNM:2021-039/1/pool:MA4356/line:0', 'kind': 'line', 'loans': 727, 'balance': 8592288.6, 'wac': 3.248,</span>
+<span class="c1">#  'wam': 295, 'wala': 64, 'fico': 786, 'ltv': 81.1, 'orig_amount': 346625, 'net_rate': 2.5, 'program': 'UMBS', ...}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">my_loan_model</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"line"</span><span class="p">:</span>                                <span class="c1"># a pool with no loans on file</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="p">((</span><span class="n">p</span><span class="p">[</span><span class="s2">"fico"</span><span class="p">]</span> <span class="ow">or</span> <span class="mi">740</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">760</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.00002</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"orig_amount"</span><span class="p">]</span> <span class="ow">or</span> <span class="mi">250000</span><span class="p">)}</span>
+
+<span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">my_loan_model</span><span class="p">,</span> <span class="n">collateral</span><span class="o">=</span><span class="s2">"lines"</span><span class="p">)</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span>   <span class="c1"># 4.77 years (7.52 at a flat 8%)</span>
+</code></pre></div>
+
+<p>Many paths in one call work on lines too: <code>k.cashflows(settle, model, paths=paths, collateral="lines")</code>, each path the same as its one-path call. With a model reading each line's FICO, LTV and loan size over 300 paths (MacBook Air M5): Freddie Mac 5048 CZ, three pools as 3,149 lines, 26 ms a path against 200 ms one path at a time; Freddie Mac 5648 MZ, 4,100 lines, 39 against 320 ms; Fannie Mae 2021-039 BT, 3,941 lines, 29 against 149 ms. Thousands of lines hold more memory per path, so such a call runs its paths a chunk at a time within about a gigabyte; <code>remic.configure(batch_memory_gb=4)</code> lets a chunk hold more, which is faster if the machine has it (Fannie Mae 2021-004 C, 6,978 lines: 69 ms a path at the default, 33 at 4 GB).</p>
+<p>Lines are an aggregation of the loans, not a model of them: on this pool, the 3,941 lines reproduce a loan-by-loan projection to 0.001% of value and 0.002 years of WAL, where the single pool-level row is 0.13% and 0.16 years off, and 0.8 points off on an accrual class behind it. A run on lines costs about ten times a run on pools in the current engine: 0.2 seconds a scenario for Fannie Mae 2021-011's 13,000 lines against 0.02 on its pools.</p>
+<p><strong>Index.</strong> Floating, inverse and other index-driven classes accrue on an index, and you need not give one. If you leave it out, every index the deal uses is taken at today's level and held flat. To set your own, pass <code>index=</code> with any indices you like: a level, monthly levels such as <code>{"SOFR30A": [3.65, 3.60, 3.55]}</code>, or a dated series keyed by payment month. Month 1 of an index vector is the first payment month after the state month, the same as a speed vector: with state month 202609 the first value sets the coupon paid in October, whatever the settlement date. The deal takes the indices it uses, ignores the rest, and fills any you left out at today's level. <code>cf.index_used</code>, and the header of a printed class, say how each index was set. <a href="../../guide/floating-rate-classes-and-indices/">Section 9</a> lists every option: a function of your simulated rates, <code>remic.Market</code> with a rule for the indices you leave out, and today's levels in <code>remic.current_indices()</code>. <code>k.indices_needed()</code> lists the indices a class depends on (its own, and those of any class its coupon is figured from); <code>d.indices()</code> lists a deal's. Indices that only ARM collateral resets on are listed by <code>k.arm_indices()</code>. A path you give resets the pools; one you don't give is held at the level the pools imply (<a href="../../guide/deals-groups-and-classes/">section 5</a>). Coupons that depend on the collateral (WAC classes, excess-interest IOs, caps tied to the collateral rate) are computed inside the run from the projected collateral, ARM resets included. In a re-REMIC they come from the held certificates' own coupons under the same scenario (<a href="../../guide/deals-groups-and-classes/">section 5</a>).</p>
+<p><strong>Monte Carlo paths.</strong> For an OAS study, run the class on each path with its own model and index path. A model may return numpy arrays, and index paths may be numpy arrays. The deal's components are listed once, and a group's pools are projected together with numpy; results agree with pool-by-pool arithmetic to about 1e-14 relative. Median time per path on a MacBook Air (Apple M5) with a numpy model giving every pool a 360-month vector: 31 ms for Fannie Mae 2021-011 (5 groups), 0.11 s for Fannie Mae 2009-011 (12 groups, 481 pools), 62 ms for Freddie Mac 3417 (2,111 pools in a re-REMIC tree) and 0.69 s for Ginnie Mae 2020-077 (2,763 pools). Each path is one <code>k.cashflows()</code> call; the deal is loaded on the first.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FRE:5690"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"SB"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">rates</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>                                   <span class="c1"># each path: 360 monthly index levels, a numpy array</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">rates</span><span class="o">=</span><span class="n">rates</span><span class="p">):</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">u</span><span class="p">[</span><span class="s2">"wac_now"</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">6</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">rates</span> <span class="o">-</span> <span class="mf">1.5</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">60</span><span class="p">)}</span>
+    <span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="n">rates</span><span class="p">})</span>
+</code></pre></div>
+
+<p>To move every index the deal uses with one simulated rate, pass the path through <code>remic.Market</code> with <code>fill="basis"</code>. Each other index follows it, at its spread to SOFR30A fixed at today's level (<a href="../../guide/floating-rate-classes-and-indices/">section 9</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">remic</span><span class="o">.</span><span class="n">Market</span><span class="p">({</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="n">rates</span><span class="p">},</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"basis"</span><span class="p">))</span>
+</code></pre></div>
+
+<p><strong>Many paths in one call.</strong> <code>k.cashflows()</code> takes many paths at once with <code>paths=</code>: a <code>remic.Paths</code> of your own arrays, one row per path, under any names and with any meaning (a short rate, a hybrid or fixed refinancing rate, home prices, whatever your model reads). The engine never reads them itself. Your model takes two arguments, <code>model(p, x)</code>: it is called once per collateral component for all paths, with <code>x["name"]</code> the array of paths by months as you gave it, and returns each path's speeds the same way (paths by months, or anything that broadcasts to it). A model written for one path at a time goes through <code>remic.per_path(model)</code>: it is then called path by path, with <code>x["name"]</code> one path's months, while the pools and payment rules still run every path together. A speed dict, a one-argument model, or speeds given per path (<code>{"cpr": paths x months}</code>) work too. ARM pools and floating classes reset on an index; <code>index=</code> names which of your paths each index follows (<code>{"CMT_1Y": "short"}</code>; <code>k.arm_indices()</code> lists the indices a class's ARM pools reset on), and an index you do not name is held at today's level on every path. The result holds the class's columns as arrays of paths by payments, <code>wal()</code> and <code>price_yield()</code> per path, and <code>cf[i]</code>, path i exactly as a one-path call gives it. Groups of all three agencies, fixed-rate pools, ARM pools and Ginnie Mae multifamily loans alike, run every path together (a multifamily group at each path's own flat CPR, its loans' lockouts, penalties and default table as in a one-path call), and <code>cf.engine</code> says which way a call ran. <code>cashflows_many()</code> and <code>cashflows_batch()</code> with <code>remic.Scenarios</code>, the earlier forms, still work for now but are deprecated.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FRE:5155"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"F"</span><span class="p">)</span>                    <span class="c1"># a group of ARM pools</span>
+<span class="n">short</span><span class="p">,</span> <span class="n">hybrid</span><span class="p">,</span> <span class="n">fixed</span> <span class="o">=</span> <span class="n">my_rate_model</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">months</span><span class="o">=</span><span class="mi">360</span><span class="p">)</span>  <span class="c1"># your own paths, each (300, 360)</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">Paths</span><span class="p">(</span><span class="n">short</span><span class="o">=</span><span class="n">short</span><span class="p">,</span> <span class="n">hybrid</span><span class="o">=</span><span class="n">hybrid</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="n">fixed</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>                                        <span class="c1"># p: one component; x: your paths, as given</span>
+    <span class="n">incentive</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"wac"</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="s2">"fixed"</span><span class="p">]</span>                   <span class="c1"># (300, 360)</span>
+    <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s2">"is_arm"</span><span class="p">]:</span>                                     <span class="c1"># an ARM refinances into a hybrid or a fixed loan</span>
+        <span class="n">incentive</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">incentive</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">"wac"</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="s2">"hybrid"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">xp</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">6</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">*</span> <span class="p">(</span><span class="n">incentive</span> <span class="o">-</span> <span class="mf">1.5</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">60</span><span class="p">)}</span>
+
+<span class="n">resets</span> <span class="o">=</span> <span class="p">{</span><span class="n">ix</span><span class="p">:</span> <span class="s2">"short"</span> <span class="k">for</span> <span class="n">ix</span> <span class="ow">in</span> <span class="n">k</span><span class="o">.</span><span class="n">arm_indices</span><span class="p">()}</span>       <span class="c1"># the ARM pools' indices follow your short path</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">paths</span><span class="o">=</span><span class="n">paths</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">resets</span><span class="p">)</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">cash</span><span class="p">()</span>                    <span class="c1"># (300, payments)</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span>                     <span class="c1"># (300,)</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mf">99.5</span><span class="p">)[</span><span class="s2">"yield"</span><span class="p">]</span>
+<span class="n">cf</span><span class="p">[</span><span class="mi">17</span><span class="p">]</span>                       <span class="c1"># path 17, as a one-path k.cashflows() gives it</span>
+
+<span class="n">one_at_a_time</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">per_path</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="n">my_scalar_model</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="s2">"fixed"</span><span class="p">])})</span>   <span class="c1"># x["fixed"]: one path</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">one_at_a_time</span><span class="p">,</span> <span class="n">paths</span><span class="o">=</span><span class="n">paths</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">resets</span><span class="p">)</span>
+</code></pre></div>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/current-state-and-speeds/"><span>Previous</span>6. Current state and speeds</a><a class="next" href="../../guide/payment-dates-and-accrual/"><span>Next</span>8. Payment dates and accrual</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

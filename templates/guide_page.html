@@ -1,0 +1,18 @@
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">${nav_title}</a></p>
+    <ol class="toc">
+${nav}
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">${eyebrow}</a></p>
+    <h1>${heading}</h1>
+${body}
+    <nav class="pager" aria-label="Previous and next">
+      ${pager}
+    </nav>
+  </article>
+</main>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. Command line · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="The same calls are available from a terminal; KEY is a CUSIP or an agency-qualified deal id.">
+<link rel="canonical" href="https://waterfallengine.com/guide/command-line/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="14. Command line · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="The same calls are available from a terminal; KEY is a CUSIP or an agency-qualified deal id.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/command-line/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li class="current"><a href="./">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>14. Command line</h1>
+<p>The same calls are available from a terminal; KEY is a CUSIP or an agency-qualified deal id.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python3 -m remic lookup CUSIP</code></td>
+<td>Deal, class and group of a CUSIP</td>
+</tr>
+<tr>
+<td><code>python3 -m remic page KEY</code></td>
+<td>The deal page, or the class page for a CUSIP</td>
+</tr>
+<tr>
+<td><code>python3 -m remic class CUSIP</code></td>
+<td>The class page</td>
+</tr>
+<tr>
+<td><code>python3 -m remic summary KEY</code></td>
+<td>The deal summary as JSON</td>
+</tr>
+<tr>
+<td><code>python3 -m remic collateral KEY [--json]</code></td>
+<td>The collateral of the CUSIP's group, or of every group of a deal</td>
+</tr>
+<tr>
+<td><code>python3 -m remic components KEY</code></td>
+<td>The collateral components a speed can be set on, with their keys and characteristics; --loans lists a pool's rep lines</td>
+</tr>
+<tr>
+<td><code>python3 -m remic speeds KEY</code></td>
+<td>Own, cohort and own-pool speeds of the group (or every group)</td>
+</tr>
+<tr>
+<td><code>python3 -m remic cashflow KEY --settle 2026-11-30 --cpr 8 --index SOFR30A=3.65</code></td>
+<td>Dated rows of the class; for a deal id, one line per group's collateral (<code>--group N</code> for a group's rows); <code>--psa</code>, <code>--smm</code>, <code>--json</code></td>
+</tr>
+<tr>
+<td><code>python3 -m remic price_yield CUSIP --settle D --cpr 8 --index SOFR30A=3.65 --price 99.5</code></td>
+<td>Yield, WAL and durations; <code>--yield Y</code> or <code>--dm BP</code> instead of a price</td>
+</tr>
+<tr>
+<td><code>python3 -m remic yield_table CUSIP --settle D --cpr 4,8,15,25 --index SOFR30A=3.65 --price 99.5</code></td>
+<td>Yield and WAL at several speeds</td>
+</tr>
+<tr>
+<td><code>python3 -m remic indices KEY</code></td>
+<td>The indices a deal needs</td>
+</tr>
+<tr>
+<td><code>python3 -m remic rules</code></td>
+<td>The payment-date rules</td>
+</tr>
+<tr>
+<td><code>python3 -m remic tree KEY --depth 3</code></td>
+<td>The re-REMIC tree as text</td>
+</tr>
+<tr>
+<td><code>python3 -m remic edges KEY</code></td>
+<td>The tree as a JSON edge list</td>
+</tr>
+<tr>
+<td><code>python3 -m remic holders CUSIP</code></td>
+<td>The groups holding a class</td>
+</tr>
+<tr>
+<td><code>python3 -m remic validation KEY</code></td>
+<td>Validated groups of a deal, or a class's WAL comparison</td>
+</tr>
+<tr>
+<td><code>python3 -m remic walk KEY</code>, <code>leaves KEY</code></td>
+<td>A group's branches; its leaf groups and shares</td>
+</tr>
+<tr>
+<td><code>python3 -m remic rates [NAME --from D --to D] [--update]</code></td>
+<td>The published rates on file, or one series' dated values; <code>--update</code> downloads what is new first (<a href="../../guide/floating-rate-classes-and-indices/">section 9</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>cashflow</code>, <code>price_yield</code> and <code>yield_table</code> take indices as <code>--index NAME=RATE</code>, repeatable. An index you don't give is taken at today's level. <code>--index-fill basis</code> makes it follow SOFR30A at today's spread instead, and <code>--index-fill error</code> stops the command and names the index.</p>
+<p>The state database has its own commands, <code>python3 -m statedb build</code> and <code>python3 -m statedb status</code>, described in <a href="../../guide/monthly-updates/">Appendix A</a>.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/waterfall-logic/"><span>Previous</span>13. Waterfall logic</a><a class="next" href="../../guide/performance/"><span>Next</span>15. Performance</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

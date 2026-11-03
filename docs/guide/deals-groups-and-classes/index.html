@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Deals, groups and classes · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="Two ways in, one for each identifier.">
+<link rel="canonical" href="https://waterfallengine.com/guide/deals-groups-and-classes/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="5. Deals, groups and classes · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="Two ways in, one for each identifier.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/deals-groups-and-classes/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li class="current"><a href="./">5. Deals, groups and classes</a>
+<ol>
+<li><a href="#finding-a-deal-and-its-classes">5.1 Finding a deal and its classes</a></li>
+<li><a href="#collateral-and-pools">5.2 Collateral and pools</a></li>
+<li><a href="#adjustable-rate-collateral">5.3 Adjustable-rate collateral</a></li>
+</ol>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>5. Deals, groups and classes</h1>
+<h2 id="finding-a-deal-and-its-classes"><a class="anchor" href="#finding-a-deal-and-its-classes">5.1 Finding a deal and its classes</a></h2>
+<p>Two ways in, one for each identifier. <code>remic.cusip()</code> returns the <code>Class</code> behind a CUSIP; a class knows its deal, <code>k.deal</code>. <code>remic.deal()</code> returns the <code>Deal</code> behind an agency-qualified deal id. To read what a CUSIP names without loading anything, <code>remic.lookup()</code> returns a <code>CusipRef</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136B5K95"</span><span class="p">)</span>       <span class="c1"># the Class: Fannie Mae 2019-053 FA</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">deal</span>                         <span class="c1"># its Deal</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2019-053"</span><span class="p">)</span>     <span class="c1"># the same Deal, by id</span>
+
+<span class="n">ref</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s2">"3136B5K95"</span><span class="p">)</span>    <span class="c1"># what the CUSIP names, without loading the deal</span>
+<span class="k">if</span> <span class="n">ref</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="o">...</span>                            <span class="c1"># the CUSIP is not in the deal database</span>
+<span class="n">ref</span><span class="o">.</span><span class="n">deal_id</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">class_name</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">group</span>   <span class="c1"># ('FNM:2019-053', 'FA', '1')</span>
+</code></pre></div>
+
+<p><code>cusip()</code> and <code>deal()</code> raise <code>KeyError</code> for an identifier the deal database does not have, and <code>ValueError</code> for text not shaped like one. <code>lookup()</code> returns <code>None</code> for an unknown CUSIP, so a list of CUSIPs can be screened without catching errors, and raises <code>ValueError</code> for text not shaped like a CUSIP. A CUSIP that is found always has its deal, so the ref's <code>load()</code> and <code>load_class()</code> need no second check.</p>
+<p><strong>Navigating a deal.</strong> The <code>Deal</code>, its groups and its classes are objects. Facts about them are attributes; anything that needs a lookup or a computation is a method, and every method returns plain data.</p>
+<div class="highlight"><pre><span></span><code><span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2025-060"</span><span class="p">)</span>
+<span class="n">d</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">closing_date</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">original_balance</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">is_reremic</span>
+<span class="c1"># ('Fannie Mae 2025-060', '2025-07-31', 1112954369.0, True)</span>
+
+<span class="n">d</span><span class="o">.</span><span class="n">groups</span>
+<span class="c1"># [Group(FNM:2025-060 G1), Group(FNM:2025-060 G2), ..., Group(FNM:2025-060 G9)]</span>
+
+<span class="n">g</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">classes</span>
+<span class="c1"># [Class(FNM:2025-060 A), Class(FNM:2025-060 FA), Class(FNM:2025-060 SA), Class(FNM:2025-060 V),</span>
+<span class="c1">#  Class(FNM:2025-060 Z), Class(FNM:2025-060 R), Class(FNM:2025-060 AT)]</span>
+<span class="n">g</span><span class="o">.</span><span class="n">original_balance</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">collateral_balance</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">collateral_kind</span>
+<span class="c1"># (105000000.0, 105000000.0, 'loans')</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"BP"</span><span class="p">)</span>                    <span class="c1"># or d.cusip("3136BWZ66")</span>
+<span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">cusip</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">coupon</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">principal_type</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">interest_type</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">original_balance</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">final_distribution</span>
+<span class="c1"># ('BP', '3136BWZ66', 5.0, 'PAC', 'FIX', 17252000.0, '2053-11')</span>
+<span class="n">k</span><span class="o">.</span><span class="n">group</span>
+<span class="c1"># Group(FNM:2025-060 G2)</span>
+
+<span class="n">d</span><span class="o">.</span><span class="n">state_as_of</span><span class="p">(),</span> <span class="n">d</span><span class="o">.</span><span class="n">current_balance</span><span class="p">()</span>
+<span class="c1"># ('202609', 890673827.09)</span>
+</code></pre></div>
+
+<p><strong>Group numbers and subgroups.</strong> Groups are numbered 1, 2, 3 and so on, in every agency's deals. A letter after the number, such as 2A or 2B, names a subgroup: a split of one group's collateral, not a group of its own. The classes belong to the group, and the group's payment rules say which classes each subgroup's principal pays. The subgroup's loans are described by <code>collateral().subgroups()</code>; <code>d.group("2A")</code> raises <code>KeyError</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">g</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2024-003"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">classes</span>                       <span class="c1"># [Class(GNM:2024-003 C), Class(GNM:2024-003 CY), Class(GNM:2024-003 D), Class(GNM:2024-003 DY), Class(GNM:2024-003 ID)]</span>
+<span class="n">g</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span><span class="o">.</span><span class="n">subgroups</span><span class="p">()</span>
+<span class="c1"># [{'subgroup': '6A', 'balance': 14133436.0, 'wac': 6.611, 'wam': 359, 'wala': 0, 'pass_through_rate': None},</span>
+<span class="c1">#  {'subgroup': '6B', 'balance': 100000000.0, 'wac': 6.567, 'wam': 355, 'wala': 3, 'pass_through_rate': None}]</span>
+</code></pre></div>
+
+<p>An exchange class made from one group's classes carries that group. A class with no single group has <code>k.group</code> <code>None</code>: an exchange class made from classes in several groups, a class the agencies label MULTIPLE, and a residual class, the residual interest in the whole trust, whichever group the agency files it under. A cashflow call never needs the group: the engine finds the collateral behind every class itself, and "Which collateral is behind a class" in <a href="../../guide/cashflow-projections/">section 7</a> shows how to see it yourself.</p>
+<p>The methods by object:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Method</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>module</td>
+<td><code>cusip(cusip)</code>, <code>deal(deal_id)</code></td>
+<td>The <code>Class</code> a CUSIP names (its deal is <code>k.deal</code>), or the <code>Deal</code> behind an agency-qualified id; <code>KeyError</code> when the deal database does not have the identifier</td>
+</tr>
+<tr>
+<td>module</td>
+<td><code>lookup(cusip)</code></td>
+<td>What a CUSIP names, read without loading: a <code>CusipRef</code> with deal id, agency, series, class name, kind and group, or <code>None</code> for an unknown CUSIP. <code>to_dict()</code> gives a plain dict; <code>also</code> lists other deals printing the same CUSIP; its <code>load()</code> and <code>load_class()</code> load the <code>Deal</code> and the <code>Class</code>.</td>
+</tr>
+<tr>
+<td><code>Deal</code></td>
+<td><code>id</code>, <code>name</code>, <code>agency</code>, <code>series</code>, <code>closing_date</code>, <code>vintage</code>, <code>original_balance</code>, <code>is_reremic</code></td>
+<td>Attributes, as issued</td>
+</tr>
+<tr>
+<td><code>Deal</code></td>
+<td><code>groups</code>, <code>group(n)</code>, <code>classes</code>, <code>cls(name)</code>, <code>cusip(c)</code></td>
+<td>Its numbered groups and its classes</td>
+</tr>
+<tr>
+<td><code>Deal</code></td>
+<td><code>summary()</code>, <code>page()</code></td>
+<td>All of it as a dict, or as a text page</td>
+</tr>
+<tr>
+<td><code>Deal</code></td>
+<td><code>current_balance()</code>, <code>state_as_of()</code></td>
+<td>Total current balance; its latest factor month</td>
+</tr>
+<tr>
+<td><code>Group</code></td>
+<td><code>number</code>, <code>original_balance</code>, <code>collateral_balance</code>, <code>collateral_kind</code></td>
+<td>Attributes, as issued; <code>collateral_kind</code> is <code>loans</code> (pools or a loan schedule), <code>underlying</code> (a re-REMIC group), <code>mixed</code>, or <code>None</code> when nothing is on file</td>
+</tr>
+<tr>
+<td><code>Group</code></td>
+<td><code>classes</code>, <code>collateral()</code>, <code>underlying()</code>, <code>assets()</code></td>
+<td>Its classes; the collateral object (below); held certificates as rows; the prospectus's asset lines</td>
+</tr>
+<tr>
+<td><code>Group</code></td>
+<td><code>state()</code>, <code>summary()</code></td>
+<td>Current balance and speed basis; everything as a dict</td>
+</tr>
+<tr>
+<td><code>Class</code></td>
+<td><code>name</code>, <code>cusip</code>, <code>kind</code>, <code>coupon</code>, <code>principal_type</code>, <code>interest_type</code>, <code>original_balance</code>, <code>is_notional</code>, <code>is_accrual</code>, <code>final_distribution</code></td>
+<td>Attributes, as issued; <code>kind</code> is <code>regular</code>, <code>exchange</code> or <code>residual</code></td>
+</tr>
+<tr>
+<td><code>Class</code></td>
+<td><code>group</code>, <code>group_number</code>, <code>groups()</code>, <code>spans_groups</code>, <code>collateral_components()</code></td>
+<td>Its group (<code>None</code> for a class with no single group: one made from, or paying on, classes in several groups); the groups it draws on; the collateral components behind them, the keys a speed can be set on</td>
+</tr>
+<tr>
+<td><code>Class</code></td>
+<td><code>state()</code>, <code>history()</code></td>
+<td>Latest factor row; factor and balance by month</td>
+</tr>
+<tr>
+<td><code>Class</code></td>
+<td><code>exchanges()</code>, <code>components()</code>, <code>notional_refs()</code></td>
+<td>Exchange combinations; components; what a notional class follows</td>
+</tr>
+<tr>
+<td><code>Class</code></td>
+<td><code>payment_terms()</code>, <code>rate_terms()</code>, <code>rate(index)</code></td>
+<td>Pay day and accrual rule; coupon rule; coupon at an index value</td>
+</tr>
+<tr>
+<td><code>Class</code></td>
+<td><code>summary()</code>, <code>page()</code></td>
+<td>Everything as a dict, or a text page</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="collateral-and-pools"><a class="anchor" href="#collateral-and-pools">5.2 Collateral and pools</a></h2>
+<p><strong>Group collateral.</strong> This is where to look at the pools behind a group. <code>group.collateral()</code> returns one object holding everything disclosed about the pools behind the group, at issuance and now. The example is a Fannie Mae group backed by 25 pools in three subgroups.</p>
+<div class="highlight"><pre><span></span><code><span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2021-011"</span><span class="p">)</span>
+<span class="n">col</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">col</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>Fannie Mae 2021-011 Group 2 collateral: loans (UMBS 30-year 3%)   78,181,931.36 at issuance (2021-02-26)
+  at issuance   WAC 3.776%  WAM 325 months  WALA 29 months  original term 360   [the prospectus's assumed characteristics]
+  types         agency FNM 89%, FRE 11%; program UMBS 100%; term 30 100%; fixed 100%; loans conventional 100%   [pools, 100% of the balance on file]
+  subgroup 2A         20,197,755.03  WAC 3.816%  WAM 315  WALA 38
+  subgroup 2B         23,728,916.71  WAC 3.589%  WAM 301  WALA 51
+  subgroup 2C         34,255,259.62  WAC 3.881%  WAM 347  WALA 8
+  current (202609)  balance 33,053,318.66  factor 0.4228  WAC 3.808%  WAM 260  WALA 88   [25 of 25 listed pools on file, 100% of the listed balance]
+  loans (202610)  649,879 loans in 25 pools  avg loan 219,972  LTV 76  DTI 36  FICO 743  TPO 45%  buyouts 0.01%/month   [pools, 100% of the balance on file]
+                  servicers SCR 88%; SCR - Mirror 11%; Multiple 1%
+  mix (202610)    purchase 48%, rate/term refi 27%, cash-out refi 25%; owner-occupied 89%, investor 7.1%, second home 3.8%; single-family 63%, PUD 28%, condo 8.1%
+                  first-time buyers 22%; retail 55%, correspondent 36%, broker 8.6%; with MI 13%; 30 or more days delinquent 1.3%; 2-4 units 1.7%
+                  CA 10%, TX 10%, FL 8.0%; originated 2020 63%, 2016 19%, 2017 12%   [pools, 100% of the balance on file]
+  25 listed pool(s): first 5
+    pool     cusip               balance     WAC     PT  WAM WALA  issued        loans  avg loan  LTV FICO
+    BM5024   3140J9SN2     14,955,308.03   3.817   3.00  315   38  2018-11      20,489   277,167   75  761
+    MA3143   31418CP57         73,997.93   3.780   3.00  311   42  2017-08         432   268,044   76  764
+    MA3147   31418CP99        122,701.73   3.781   3.00  311   42  2017-09         757   287,810   75  763
+    ZM5257   3131XYZW2        405,220.85   3.780   3.00  311   38  2018-10          77   289,506   84  761
+    ZM6901   3131Y1U24         93,169.62   4.048   3.00  318   35  2018-10          25   260,520   77  741
+</code></pre></div>
+
+<p>The group-level figures are attributes of the object:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>loans</code>, <code>underlying</code> (a re-REMIC group), <code>mixed</code>, or <code>None</code> when nothing is on file</td>
+</tr>
+<tr>
+<td><code>program</code></td>
+<td>The program in words, from the pools on file (<code>UMBS 30-year 6%</code>, <code>Supers 30-year 6%</code>, <code>Ginnie Mae II ARM</code>, <code>Gold PC 30-year 4%</code>; two programs are named together, <code>Ginnie Mae I and II 30-year</code>), else the prospectus's asset line</td>
+</tr>
+<tr>
+<td><code>agency</code></td>
+<td>The agency whose pools back the group: <code>FNM</code>, <code>FRE</code> or <code>GNM</code>, or the agencies joined by <code>+</code> when a UMBS group holds both (<code>FRE+FNM</code>); <code>None</code> without pools on file</td>
+</tr>
+<tr>
+<td><code>types()</code></td>
+<td>The collateral by type, as balance-weighted shares: agency, program, term, rate type, pool type, issue type, loan type and features, with the coverage (below)</td>
+</tr>
+<tr>
+<td><code>balance</code>, <code>issue_date</code></td>
+<td>Collateral balance at issuance, and the deal's issue date</td>
+</tr>
+<tr>
+<td><code>wac</code>, <code>wam</code>, <code>wala</code>, <code>original_term</code></td>
+<td>Balance-weighted mortgage rate in percent; remaining term, loan age and original term in months, at issuance</td>
+</tr>
+<tr>
+<td><code>pass_through_rate</code></td>
+<td>The pools' security coupon, where the prospectus states one for the group</td>
+</tr>
+<tr>
+<td><code>io_months</code></td>
+<td>The loans' interest-only period, where there is one</td>
+</tr>
+<tr>
+<td><code>is_arm</code>, <code>arm</code></td>
+<td>Adjustable-rate collateral, with its index, margin, lifetime cap and floor and next adjustment date</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Where the issuance figures come from</td>
+</tr>
+<tr>
+<td><code>subgroups()</code></td>
+<td>The weighted characteristics per subgroup</td>
+</tr>
+<tr>
+<td><code>pools()</code></td>
+<td>Every pool, with the fields below</td>
+</tr>
+<tr>
+<td><code>current()</code></td>
+<td>The collateral now: balance, factor, WAC, WAM, WALA, and the <code>basis</code> of those figures</td>
+</tr>
+<tr>
+<td><code>attributes()</code></td>
+<td>The loans behind the group: loan count and size, LTV, DTI, FICO, third-party origination, servicers, involuntary removals and the pools' flags, the pool files added up balance-weighted (below)</td>
+</tr>
+<tr>
+<td><code>mix()</code></td>
+<td>Purpose, occupancy, property type, channel, first-time buyers, mortgage insurance, delinquency, state, origination year and quartiles, from the supplemental files, in the agencies' codes (below)</td>
+</tr>
+<tr>
+<td><code>pool_speeds()</code>, <code>speeds_by(field)</code></td>
+<td>Each pool's own CPRs beside its attributes, and the speeds by attribute band: which pools pay fast and what they look like (<a href="../../guide/current-state-and-speeds/">section 6</a>)</td>
+</tr>
+<tr>
+<td><code>loans()</code></td>
+<td>A Ginnie Mae multifamily group's loans, each with its pool's record in the multifamily file (below)</td>
+</tr>
+<tr>
+<td><code>components()</code></td>
+<td>The collateral components: the pieces the engine runs and sets speeds on (below)</td>
+</tr>
+<tr>
+<td><code>underlying()</code>, <code>look_through()</code></td>
+<td>A re-REMIC group's held certificates, and its collateral through the tree</td>
+</tr>
+<tr>
+<td><code>summary()</code></td>
+<td>All of it as a dict</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>By type.</strong> <code>types()</code> adds the pools up by what they are, each weighted by its current balance in the group, and <code>agency</code> names the issuer of the pools: two when a UMBS group holds Fannie Mae and Freddie Mac pools, as 716 Fannie Mae and 1,056 Freddie Mac groups do. The pool types are the agencies' own words: Ginnie Mae's pool-type codes, Freddie Mac's prefix guide and Fannie Mae's Pool Prefix Glossary, all 219 prefixes. The program comes from the pools' own records, so a Ginnie Mae II group of multiple-issuer pools reads as FHA and VA loans in those shares, and a Fannie Mae group backed by a Freddie Mac Supers says so. For a re-REMIC group the walk goes through the held certificates to the leaf groups' pools (<code>basis</code> <code>look-through</code>).</p>
+<div class="highlight"><pre><span></span><code><span class="n">col</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2024-003"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span>
+<span class="n">col</span><span class="o">.</span><span class="n">program</span><span class="p">,</span> <span class="n">col</span><span class="o">.</span><span class="n">agency</span>
+<span class="c1"># ('Ginnie Mae II 30-year 6%', 'GNM')</span>
+<span class="n">col</span><span class="o">.</span><span class="n">types</span><span class="p">()</span>
+<span class="c1"># {'agency': {'GNM': 1.0}, 'program': {'Ginnie Mae II': 1.0}, 'term': {'30': 1.0}, 'rate_type': {'fixed': 1.0},</span>
+<span class="c1">#  'pool_type': {'single-family level payment': 1.0}, 'issue_type': {'multiple issuer': 1.0},</span>
+<span class="c1">#  'loan_type': {'FHA': 0.7332, 'VA': 0.2563, 'RD': 0.0094, 'Section 184': 0.0011}, 'features': {},</span>
+<span class="c1">#  'coverage': 1.0, 'basis': 'pools', 'as_of': '202609'}</span>
+
+<span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2021-011"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span><span class="o">.</span><span class="n">types</span><span class="p">()[</span><span class="s2">"agency"</span><span class="p">]</span>   <span class="c1"># {'FNM': 0.8923, 'FRE': 0.1077}: a UMBS group</span>
+</code></pre></div>
+
+<p><strong>Each pool.</strong> <code>col.pools()</code> returns one dict per pool. Issuance figures come from the prospectus's or the agency's pool list; the agency fields and the security coupon come from the pool's own record in the monthly pool files; the <code>_now</code> figures are the pool's own for the latest month. On the page, each pool's row ends with its loan count, average loan, LTV and FICO from that record.</p>
+<div class="highlight"><pre><span></span><code><span class="n">p</span> <span class="o">=</span> <span class="n">col</span><span class="o">.</span><span class="n">pools</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td><code>FNM:2021-011/2/pool:BM5024</code></td>
+<td>The pool's key for speeds</td>
+</tr>
+<tr>
+<td><code>pool_id</code>, <code>cusip</code></td>
+<td><code>BM5024</code>, <code>3140J9SN2</code></td>
+<td>Pool number and CUSIP</td>
+</tr>
+<tr>
+<td><code>subgroup</code></td>
+<td><code>2A</code></td>
+<td>The subgroup the pool backs</td>
+</tr>
+<tr>
+<td><code>pool_agency</code>, <code>prefix</code>, <code>product</code></td>
+<td><code>FNM</code>, <code>CL</code>, <code>30</code></td>
+<td>Issuing agency, pool prefix, product (term in years, or <code>ARM</code>)</td>
+</tr>
+<tr>
+<td><code>program</code>, <code>pool_type</code>, <code>issue_type</code></td>
+<td><code>UMBS</code>, <code>Conventional Long-Term, Level-Payment Mortgages; Single-Family; maturing or due in 30 years or less</code>, <code>None</code></td>
+<td>What kind of pool it is, in words: the program (<code>UMBS</code>, <code>Supers</code>, <code>MBS</code>, <code>Gold PC</code>, <code>Gold Giant</code>, <code>Ginnie Mae I</code>, <code>Ginnie Mae II</code>; Megas and Multifamily MBS for older Fannie Mae pools), the agency's own pool type, and a Ginnie Mae pool's issue type (<code>Ginnie Mae I</code>, <code>custom</code>, <code>multiple issuer</code>)</td>
+</tr>
+<tr>
+<td><code>term</code>, <code>rate_type</code>, <code>arm_type</code>, <code>features</code></td>
+<td><code>30</code>, <code>fixed</code>, <code>None</code>, <code>[]</code></td>
+<td>Original term in years; <code>fixed</code> or <code>ARM</code>; an ARM's shape (<code>5-year hybrid ARM, CMT</code>); what sets the pool apart, the same words for every agency: <code>FHA/VA</code>, <code>high balance</code>, <code>high LTV 105-125</code>, <code>high LTV &gt;125</code>, <code>relocation</code>, <code>re-performing</code>, <code>extended term</code>, <code>buydown</code>, <code>manufactured housing</code>, <code>modified</code>, <code>interest-only</code>, <code>prepayment penalty</code>, ...</td>
+</tr>
+<tr>
+<td><code>pass_through_rate</code></td>
+<td><code>3.0</code></td>
+<td>The pool's security coupon</td>
+</tr>
+<tr>
+<td><code>original_term</code>, <code>issue_date</code></td>
+<td><code>360</code>, <code>2018-11</code></td>
+<td>Original loan term in months; pool issue month</td>
+</tr>
+<tr>
+<td><code>balance</code>, <code>wac</code>, <code>wam</code>, <code>wala</code></td>
+<td><code>14,955,308.03</code>, <code>3.817</code>, <code>315</code>, <code>38</code></td>
+<td>In the group at the deal's issuance</td>
+</tr>
+<tr>
+<td><code>balance_now</code>, <code>wac_now</code>, <code>wam_now</code>, <code>wala_now</code></td>
+<td><code>3,733,968</code>, <code>3.802</code>, <code>242</code>, <code>105</code></td>
+<td>Now, from the pool files (the balance is the pool's share of the group's; see below)</td>
+</tr>
+<tr>
+<td><code>paid_off</code></td>
+<td><code>False</code></td>
+<td>True when the pool is gone by the deal's latest payment month: its last pool-file record has factor 0, it dropped out of its agency's files, it is in no file while the group's other pools are, or its stated term has run out. Its balance_now is 0 and basis is 'paid off' or 'matured'. The engine does not run it and components() leaves it out; a Speeds key naming it is accepted and has no effect.</td>
+</tr>
+<tr>
+<td><code>as_of</code>, <code>basis</code></td>
+<td><code>202609</code>, <code>pools</code></td>
+<td>The month, and <code>pools</code> (pool files) or <code>aged</code> (issuance terms aged)</td>
+</tr>
+<tr>
+<td><code>is_arm</code>, <code>arm_index_code</code></td>
+<td><code>False</code>, <code>None</code></td>
+<td>Adjustable-rate pool, and the agency's index code</td>
+</tr>
+<tr>
+<td><code>own_terms</code>, <code>source</code></td>
+<td><code>True</code>, the pools the prospectus lists</td>
+<td>Whether the pool's issuance terms are its own or its subgroup's</td>
+</tr>
+<tr>
+<td><code>attributes</code></td>
+<td><code>{'fico': 761.0, 'ltv': 75.0, ...}</code></td>
+<td>What the agency discloses about the pool in its latest pool file; <code>None</code> when the pool is not in your pool files</td>
+</tr>
+<tr>
+<td><code>mix</code></td>
+<td><code>{'purpose': {'P': 67.91, ...}, ...}</code></td>
+<td>The pool's mix from the agency's supplemental file; <code>None</code> without it</td>
+</tr>
+<tr>
+<td><code>multifamily</code></td>
+<td><code>{'pool_type': 'PN', 'premium_end': '2029-11-01', ...}</code></td>
+<td>A Ginnie Mae multifamily pool's record in the multifamily pool file</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where the current figures come from.</strong> <code>current()</code> and each pool's <code>_now</code> fields name their <code>basis</code>. <code>pools</code> means the pool is in your pool factor files: its WAC, WAM and WALA are its own for the month, the terms the engine projects it from, and <code>balance_now</code> is its share of the group's current balance, in proportion to its listed balance times its current factor. That share is exact for a pool issued at the deal's closing; a pool already seasoned then has a factor counted from its own issue, so the split between seasoned and newer pools is an estimate. <code>aged</code> means the pool is not in your files: its issuance terms move by the months since. <code>look-through</code> means a re-REMIC group read through its held certificates. <code>engine</code>, on a collateral component (<a href="../../guide/cashflow-projections/">section 7</a>), means the figures are the engine's sizing of the pool: where the pool files' balances add up to the group, each subgroup is sized from them, else from the circular's assumed rows aged to the state month, and the pools of a subgroup share it by listed balance times factor; a held class is sized at the share of it the circular gives times its current balance in your class factor files, and the group's other rows share what the classes leave. A component's <code>balance</code> can therefore differ from the same pool's <code>balance_now</code> (Fannie Mae 2021-011 group 2: BM5024 is 3,733,968 in <code>pools()</code> and 6,364,633 as a component). The current balance of a group is always its class balance from the state database.</p>
+<p><strong>The loans behind the group.</strong> The <code>loans</code> and <code>mix</code> lines of the page come from two methods that add the pools up, each pool weighted by its current balance in the group. <code>attributes()</code> works from the pool files: loans and average loan size, LTV, CLTV, DTI and FICO (balance-weighted over the pools that fill each field), the third-party origination share, the servicers' shares, the month's involuntary removals (delinquent loans bought out) as a percentage of the pools' balance, and the share of the balance in interest-only, prepayment-penalty, step-rate, green or social pools. <code>mix()</code> works from the supplemental files: purpose, occupancy, property type, channel, first-time buyers, mortgage insurance, delinquency, state, origination year and the quartiles, in the agencies' own codes; <code>remic.pooltypes.mix_label()</code> puts a code into words and <code>mix_summary()</code> writes the page's line. Both carry <code>coverage</code>, the share of the group's balance the files cover, and <code>as_of</code>, the latest file month among the pools (Freddie Mac publishes before Fannie Mae, so a UMBS group can read a month ahead of its <code>current()</code> line). For a re-REMIC group both look through to the leaf groups' pools, weighted by this group's share of them (<code>basis</code> is <code>look-through</code>). A conventional group and a government group side by side, Fannie Mae 2021-011 group 2 and Ginnie Mae 2024-003 group 6, as of the October 2026 files:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Fannie Mae 2021-011 group 2</th>
+<th>Ginnie Mae 2024-003 group 6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program</td>
+<td>UMBS 30-year 3%; Fannie Mae 89%, Freddie Mac 11%</td>
+<td>Ginnie Mae II 30-year 6%; multiple-issuer pools</td>
+</tr>
+<tr>
+<td>Loans in the pools</td>
+<td>649,879 in 25 pools</td>
+<td>33,899 in 4 pools</td>
+</tr>
+<tr>
+<td>Average loan</td>
+<td>219,972</td>
+<td>338,262</td>
+</tr>
+<tr>
+<td>LTV, CLTV, DTI</td>
+<td>76, 76, 36</td>
+<td>94, 94, 46</td>
+</tr>
+<tr>
+<td>FICO</td>
+<td>743</td>
+<td>702</td>
+</tr>
+<tr>
+<td>Third-party origination</td>
+<td>45%</td>
+<td>not disclosed</td>
+</tr>
+<tr>
+<td>Involuntary removals this month</td>
+<td>0.01% of the pools' balance</td>
+<td>not disclosed (<code>removal_upb</code> in the mix)</td>
+</tr>
+<tr>
+<td>Servicers</td>
+<td>SCR 88% (Supers), SCR - Mirror 11%</td>
+<td>multiple issuers</td>
+</tr>
+<tr>
+<td>Loan type</td>
+<td>conventional; with MI 13%</td>
+<td>FHA 73%, VA 26%, RD 1%</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>purchase 48%, rate/term refi 27%, cash-out refi 25%</td>
+<td>purchase 86%, refinance 13% (cash-out 12%)</td>
+</tr>
+<tr>
+<td>Occupancy and property</td>
+<td>owner-occupied 89%, investor 7%; single-family 63%, PUD 28%, condo 8%</td>
+<td>not in Ginnie Mae's file</td>
+</tr>
+<tr>
+<td>First-time buyers</td>
+<td>22%</td>
+<td>60%</td>
+</tr>
+<tr>
+<td>Channel</td>
+<td>retail 55%, correspondent 36%, broker 9%</td>
+<td>correspondent 42%, retail 37%, broker 21%</td>
+</tr>
+<tr>
+<td>Delinquent 30 or more days</td>
+<td>1.3%</td>
+<td>12% (90 or more days 5.8%); FHA partial claims 4.5%</td>
+</tr>
+<tr>
+<td>Buydowns, down-payment assistance</td>
+<td>not disclosed for these pools</td>
+<td>2.7%, 2.7%</td>
+</tr>
+<tr>
+<td>Top states</td>
+<td>CA 10%, TX 10%, FL 8%</td>
+<td>FL 12%, CA 12%, TX 10%</td>
+</tr>
+<tr>
+<td>Originated</td>
+<td>2020 63%, 2016 19%, 2017 12%</td>
+<td>2023 91%, 2024 9%</td>
+</tr>
+<tr>
+<td>Medians: loan, FICO, LTV, DTI</td>
+<td>227,837; 745; 79; 37</td>
+<td>365,269; 698; 98; 47</td>
+</tr>
+</tbody>
+</table></div>
+<div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="n">col</span><span class="o">.</span><span class="n">attributes</span><span class="p">()</span>                 <span class="c1"># Fannie Mae 2021-011 group 2</span>
+<span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">a</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"loan_count"</span><span class="p">,</span> <span class="s2">"avg_loan_amount"</span><span class="p">,</span> <span class="s2">"ltv"</span><span class="p">,</span> <span class="s2">"cltv"</span><span class="p">,</span> <span class="s2">"dti"</span><span class="p">,</span> <span class="s2">"fico"</span><span class="p">,</span> <span class="s2">"tpo_pct"</span><span class="p">,</span> <span class="s2">"invol_pct"</span><span class="p">,</span> <span class="s2">"coverage"</span><span class="p">,</span> <span class="s2">"as_of"</span><span class="p">)}</span>
+<span class="c1"># {'loan_count': 649879, 'avg_loan_amount': 219972, 'ltv': 75.93, 'cltv': 76.05, 'dti': 35.64, 'fico': 743, 'tpo_pct': 44.87, 'invol_pct': 0.011, 'coverage': 1.0, 'as_of': '202610'}</span>
+<span class="n">a</span><span class="p">[</span><span class="s2">"servicers"</span><span class="p">]</span>                       <span class="c1"># {'SCR': 0.885, 'SCR - Mirror': 0.1077, 'Multiple': 0.0073}</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">col</span><span class="o">.</span><span class="n">mix</span><span class="p">()</span>
+<span class="n">m</span><span class="p">[</span><span class="s2">"purpose"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"occupancy"</span><span class="p">]</span>         <span class="c1"># {'P': 47.65, 'N': 27.0, 'C': 25.34}, {'P': 89.16, 'I': 7.06, 'S': 3.78}   % of the balance, in the agency's codes</span>
+<span class="mi">100</span> <span class="o">-</span> <span class="n">m</span><span class="p">[</span><span class="s2">"delinquency"</span><span class="p">][</span><span class="s2">"0"</span><span class="p">]</span>          <span class="c1"># 1.3, the share 30 or more days delinquent</span>
+<span class="n">m</span><span class="p">[</span><span class="s2">"quartiles"</span><span class="p">]</span>                       <span class="c1"># {'loan_amount': 227837.484, 'fico': 744.987, 'ltv': 79.293, 'dti': 36.708, 'age': 88.77, ...}   balance-weighted medians</span>
+<span class="n">remic</span><span class="o">.</span><span class="n">pooltypes</span><span class="o">.</span><span class="n">mix_label</span><span class="p">(</span><span class="s2">"FNM"</span><span class="p">,</span> <span class="s2">"purpose"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">)</span>    <span class="c1"># 'rate/term refi'</span>
+<span class="n">remic</span><span class="o">.</span><span class="n">pooltypes</span><span class="o">.</span><span class="n">mix_summary</span><span class="p">(</span><span class="s2">"FNM"</span><span class="p">,</span> <span class="n">m</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>            <span class="c1"># 'purchase 48%, rate/term refi 27%, cash-out refi 25%'</span>
+</code></pre></div>
+
+<p><strong>Pool attributes.</strong> <code>p["attributes"]</code> holds what the agency's monthly pool file says about the pool, only the fields it fills, with the month in <code>as_of</code>. Fannie Mae 2021-011 group 2's pool BM5024 in September 2026: <code>{'net_coupon': 3.0, 'loan_count': 20489, 'wa_loan_amount': 303751.49, 'avg_loan_amount': 277166.82, 'ltv': 75.0, 'cltv': 75.0, 'dti': 36.0, 'fico': 761.0, 'tpo_pct': 53.34, 'invol_upb': 160726.94, 'invol_count': 4, 'interest_only': 0, 'prepay_penalty': 0, 'pay_delay': 55, 'servicer': 'SCR', ...}</code>.</p>
+<ul>
+<li>Fannie Mae and Freddie Mac pools: loan sizes (<code>wa_loan_amount</code>, <code>avg_loan_amount</code>), <code>ltv</code>, <code>cltv</code>, <code>dti</code>, <code>fico</code>, third-party origination share <code>tpo_pct</code>, <code>servicer</code> and <code>seller</code> (<code>SCR</code> for a Super), the month's involuntary removals (<code>invol_upb</code>, <code>invol_count</code>: delinquent loans bought out, which the pool's speed counts with its payoffs), <code>interest_only</code>, <code>prepay_penalty</code>, <code>pay_delay</code>, step-rate terms, and for modified or re-performing pools the origination figures (<code>orig_ltv</code>, <code>orig_fico</code>, ...), <code>eltv</code> and <code>updated_fico</code>.</li>
+<li>Ginnie Mae pools: the issuer (<code>servicer</code>, <code>servicer_id</code>; <code>9999</code> for a multiple-issuer pool), <code>issue_type</code> (<code>X</code> Ginnie I, <code>C</code> custom, <code>M</code> multiple issuer), loan sizes, <code>ltv</code>, <code>cltv</code>, <code>dti</code>, <code>fico</code>, the ARM gross margin <code>gross_margin</code>, and the pre-modification terms of extended-term pools.</li>
+</ul>
+<p>A pool that has paid off keeps the attributes of the last month it was on file; <code>as_of</code> says which.</p>
+<p><strong>Pool mix.</strong> With the agencies' monthly supplemental files in your updates folder, each pool's <code>p["mix"]</code> gives how its balance splits, <code>{value: % of the pool's balance}</code>, in the agency's own codes (<code>remic.pooltypes.mix_label()</code> puts a code into words), and its quartiles. <code>col.mix()</code> adds the group's pools up, each weighted by its current balance in the group and each stratification normalized over the pools that report it (a modified pool's record has orig_occupancy and no occupancy, so occupancy still adds to 100 over the rest); coverage_by gives the share of the balance reporting each stratification, and for modification_program that is the modified share itself. With <code>coverage</code> the share of that balance the files cover:</p>
+<div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2024-051"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span><span class="o">.</span><span class="n">mix</span><span class="p">()</span>
+<span class="n">m</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span>              <span class="c1"># {'NY': 100.0}</span>
+<span class="n">m</span><span class="p">[</span><span class="s2">"purpose"</span><span class="p">]</span>            <span class="c1"># {'1': 92.38, '2': 7.62}         1 purchase, 2 refinance</span>
+<span class="n">m</span><span class="p">[</span><span class="s2">"first_time_buyer"</span><span class="p">]</span>   <span class="c1"># {'Y': 80.67, 'N': 11.71, '9': 7.62}</span>
+<span class="n">m</span><span class="p">[</span><span class="s2">"delinquency"</span><span class="p">]</span>        <span class="c1"># {'1': 5.79, '3': 5.63, '2': 0.89}  months delinquent</span>
+<span class="n">m</span><span class="p">[</span><span class="s2">"quartiles"</span><span class="p">]</span>          <span class="c1"># {'fico': 692.4, 'loan_amount': 594441.6, 'ltv': 97.5, ...}   balance-weighted medians</span>
+</code></pre></div>
+
+<ul>
+<li>Fannie Mae and Freddie Mac: <code>delinquency</code> (0 current, 1 = 30–59 days, 2 = 60–89, ...), <code>purpose</code> (P purchase, C cash-out refinance, N no-cash-out refinance, R refinance, M modified), <code>occupancy</code> (P, S second home, I investor), <code>property_type</code>, <code>channel</code> (R retail, B broker, C correspondent), <code>state</code>, <code>servicer</code>, <code>first_time_buyer</code>, <code>units</code> (dwelling units in the property, 1 to 4), <code>mi</code>, <code>origination_year</code>, <code>buydown</code>.</li>
+<li>Ginnie Mae: <code>loan_type</code> (F FHA, V VA, R RD, N Section 184), <code>purpose</code> (1 purchase, 2 refinance, 3 and 4 modification, 5 re-performing), <code>refinance</code> (1 not streamlined, 2 cash-out, 3 streamline), <code>channel</code> (1 broker, 2 correspondent, 3 retail), <code>state</code>, <code>delinquency</code>, <code>first_time_buyer</code>, <code>down_payment_assistance</code>, <code>upfront_mip</code> and <code>annual_mip</code> (basis points), <code>buydown</code>, <code>issuer</code> (a multiple-issuer pool's issuers), <code>partial_claims</code>, <code>repooled</code>, <code>reperforming</code>, and the month's removals by type in dollars (<code>removal_upb</code>: 1 payoff, 2 delinquent loan bought out, 3 foreclosure, 4 loss mitigation, 5 substitution, 6 other).</li>
+<li><code>9</code> (or <code>99</code>) is the agencies' not-available code. Only the latest supplemental file of each agency is read, and only for pools a deal holds.</li>
+</ul>
+<p><strong>Multifamily loans.</strong> A Ginnie Mae multifamily group's <code>col.loans()</code> lists its loans from the prospectus's schedule (pool number, balance, rate, FHA program, lockout and penalty dates) with each pool's record in Ginnie Mae's multifamily pool file under <code>now</code>: current balance and factor, rate, months delinquent, whether it was liquidated this month and why, lockout and prepayment-premium end dates, the premium schedule as Ginnie Mae prints it (<code>'10,9,8,7,6,5,4,3,2,1,0'</code>), property state and the number of apartment units, FHA section, and the steps of a non-level payment schedule. A multifamily pool that a deal lists by CUSIP carries the same record as <code>p["multifamily"]</code> in <code>pools()</code>.</p>
+<p><strong>Every disclosed field.</strong> The three tables below list every field a pool can carry from the agencies' files. Your prepayment model reads the same fields (<a href="../../guide/cashflow-projections/">section 7</a>). A field the agency leaves blank, or fills with a not-available code, is left out, so read with <code>.get()</code>: <code>(p["attributes"] or {}).get("fico")</code>.</p>
+<p><code>p["attributes"]</code>, from the monthly pool files:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Fannie Mae, Freddie Mac</th>
+<th>Ginnie Mae</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>as_of</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>The month of the pool file read</td>
+</tr>
+<tr>
+<td><code>net_coupon</code>, <code>issuance_upb</code>, <code>maturity</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>Security coupon (%), original pool balance ($), maturity month</td>
+</tr>
+<tr>
+<td><code>loan_count</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>Loans in the pool now</td>
+</tr>
+<tr>
+<td><code>wa_loan_amount</code>, <code>avg_loan_amount</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>Current loan size, weighted average and simple average ($)</td>
+</tr>
+<tr>
+<td><code>ltv</code>, <code>cltv</code>, <code>dti</code>, <code>fico</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>Weighted averages at origination, ratios in %; <code>cltv</code> and <code>dti</code> are often blank on older pools</td>
+</tr>
+<tr>
+<td><code>vs4</code></td>
+<td>recent pools</td>
+<td></td>
+<td>Weighted average VantageScore 4.0</td>
+</tr>
+<tr>
+<td><code>servicer</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>Servicer name (<code>Multiple</code> for several); for Ginnie Mae, the issuer</td>
+</tr>
+<tr>
+<td><code>seller</code></td>
+<td>yes</td>
+<td></td>
+<td>Seller name</td>
+</tr>
+<tr>
+<td><code>servicer_id</code>, <code>issue_type</code></td>
+<td></td>
+<td>yes</td>
+<td>Issuer number (9999 for a multiple-issuer pool); <code>X</code> Ginnie I, <code>C</code> custom, <code>M</code> multiple issuer</td>
+</tr>
+<tr>
+<td><code>pay_delay</code>, <code>status</code></td>
+<td>yes</td>
+<td></td>
+<td>Payment delay in days; <code>A</code> active, <code>P</code> paid off, <code>C</code> collapsed, <code>D</code> dissolved</td>
+</tr>
+<tr>
+<td><code>tpo_pct</code></td>
+<td>yes</td>
+<td></td>
+<td>Share of balance from third-party origination (broker and correspondent), %</td>
+</tr>
+<tr>
+<td><code>invol_upb</code>, <code>invol_count</code></td>
+<td>yes</td>
+<td></td>
+<td>The month's involuntary removals: delinquent loans bought out, which count in the pool's speed</td>
+</tr>
+<tr>
+<td><code>interest_only</code>, <code>months_to_amort</code></td>
+<td>yes</td>
+<td></td>
+<td>1 for a pool of interest-only loans; months until they amortize</td>
+</tr>
+<tr>
+<td><code>prepay_penalty</code></td>
+<td>yes</td>
+<td></td>
+<td>1 when loans carry a prepayment penalty</td>
+</tr>
+<tr>
+<td><code>step_freq</code>, <code>step_next_date</code>, <code>step_months_to_next</code>, <code>step_cap_up</code></td>
+<td>step-rate pools</td>
+<td></td>
+<td>Modified step-rate loans: months between steps, next step month, months to it, rate cap</td>
+</tr>
+<tr>
+<td><code>orig_ltv</code>, <code>orig_cltv</code>, <code>orig_dti</code>, <code>orig_fico</code>, <code>wa_orig_loan_amount</code>, <code>avg_orig_loan_amount</code>, <code>orig_tpo_pct</code>, <code>eltv</code>, <code>updated_fico</code></td>
+<td>modified and re-performing pools</td>
+<td></td>
+<td>The loans' figures at first origination, the issuer's estimated current LTV, and an updated FICO</td>
+</tr>
+<tr>
+<td><code>gross_margin</code></td>
+<td></td>
+<td>ARM pools</td>
+<td>Weighted average gross margin</td>
+</tr>
+<tr>
+<td><code>premod_age_diff</code>, <code>premod_opb</code></td>
+<td></td>
+<td>extended-term modified pools</td>
+<td>Pre-modification loan age difference (months) and original balance</td>
+</tr>
+<tr>
+<td><code>green</code>, <code>social</code>, <code>mission_density</code></td>
+<td>yes</td>
+<td><code>social</code> only</td>
+<td>1 for a green or social bond; the mission density score (0 to about 2.5)</td>
+</tr>
+<tr>
+<td><code>description</code>, <code>subtype</code></td>
+<td>yes</td>
+<td></td>
+<td>The security description's family (<code>FNMS</code>, <code>FNAR</code>; <code>FGPC</code> Gold 45-day, <code>FEPC</code> 55-day, <code>FMAR</code> ARM) and an ARM's plan code</td>
+</tr>
+<tr>
+<td><code>resecuritizable</code>, <code>reduced_servicing</code>, <code>convertible</code>, <code>pay_adj_months</code></td>
+<td>yes</td>
+<td></td>
+<td>1 when eligible for resecuritization; 1 for reduced minimum servicing; 1 for a convertible ARM; months between an ARM's payment adjustments</td>
+</tr>
+<tr>
+<td><code>mission_share</code>, <code>updated_vs4</code></td>
+<td>yes</td>
+<td></td>
+<td>Mission criteria share (%); updated VantageScore 4.0</td>
+</tr>
+<tr>
+<td><code>wac_issuance</code>, <code>warm_issuance</code>, <code>wala_issuance</code>, <code>waolt_issuance</code></td>
+<td></td>
+<td>pools issued from August 2026</td>
+<td>The pool's WAC, remaining term, loan age and original term at issuance</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the September 2026 files, <code>fico</code> is filled for 96% of Fannie Mae and Freddie Mac pools and 86% of Ginnie Mae pools; <code>cltv</code> and <code>dti</code> for 63% to 87%.</p>
+<p><code>p["mix"]</code>, from the supplemental files, each <code>{code: % of the pool's balance}</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Fannie Mae, Freddie Mac codes</th>
+<th>Ginnie Mae codes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>delinquency</code></td>
+<td>months behind: <code>0</code> current, <code>1</code> 30–59 days, <code>2</code> 60–89, ...</td>
+<td>delinquent loans only: <code>1</code> one month, <code>2</code> two, <code>3</code> three or more</td>
+</tr>
+<tr>
+<td><code>purpose</code></td>
+<td><code>P</code> purchase, <code>C</code> cash-out refinance, <code>N</code> no-cash-out refinance, <code>R</code> refinance, <code>M</code> modified</td>
+<td><code>1</code> purchase, <code>2</code> refinance, <code>3</code> and <code>4</code> modification, <code>5</code> re-performing</td>
+</tr>
+<tr>
+<td><code>refinance</code></td>
+<td></td>
+<td><code>1</code> not streamlined, <code>2</code> cash-out, <code>3</code> streamline</td>
+</tr>
+<tr>
+<td><code>loan_type</code></td>
+<td></td>
+<td><code>F</code> FHA, <code>V</code> VA, <code>R</code> RD, <code>N</code> Section 184</td>
+</tr>
+<tr>
+<td><code>occupancy</code></td>
+<td><code>P</code> primary, <code>S</code> second home, <code>I</code> investor</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_type</code></td>
+<td><code>SF</code> single-family, <code>PU</code> PUD, <code>CO</code> condo, <code>CP</code> co-op, <code>MH</code> manufactured</td>
+<td></td>
+</tr>
+<tr>
+<td><code>units</code></td>
+<td>dwelling units in the property: <code>1</code> to <code>4</code></td>
+<td>dwelling units in the property: <code>1</code> to <code>4</code></td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td><code>R</code> retail, <code>B</code> broker, <code>C</code> correspondent, <code>T</code> third party, unspecified</td>
+<td><code>1</code> broker, <code>2</code> correspondent, <code>3</code> retail</td>
+</tr>
+<tr>
+<td><code>first_time_buyer</code></td>
+<td><code>Y</code>, <code>N</code></td>
+<td><code>Y</code>, <code>N</code></td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>two-letter state</td>
+<td>two-letter state</td>
+</tr>
+<tr>
+<td><code>origination_year</code></td>
+<td>year</td>
+<td>year</td>
+</tr>
+<tr>
+<td><code>servicer</code></td>
+<td>servicer names</td>
+<td></td>
+</tr>
+<tr>
+<td><code>issuer</code></td>
+<td></td>
+<td>a multiple-issuer pool's issuers</td>
+</tr>
+<tr>
+<td><code>mi</code></td>
+<td><code>WithMI</code>, <code>NoMI</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>buydown</code></td>
+<td><code>MT</code>, <code>SE</code>, <code>O</code> buydown types, <code>7</code> not applicable</td>
+<td>loan type and buydown: <code>F/1</code> FHA with a buydown, <code>F/2</code> without</td>
+</tr>
+<tr>
+<td><code>down_payment_assistance</code></td>
+<td></td>
+<td><code>Y</code>, <code>N</code></td>
+</tr>
+<tr>
+<td><code>upfront_mip</code>, <code>annual_mip</code></td>
+<td></td>
+<td>FHA insurance premium in basis points (<code>055</code> = 0.55%)</td>
+</tr>
+<tr>
+<td><code>partial_claims</code>, <code>repooled</code>, <code>reperforming</code></td>
+<td></td>
+<td><code>Y</code>: loans with an FHA partial claim, re-pooled from another pool, re-performing</td>
+</tr>
+<tr>
+<td><code>loan_type_purpose</code>, <code>loan_type_delinquency</code></td>
+<td></td>
+<td><code>F/2</code> loan type with purpose; <code>F/1</code> loan type with months delinquent</td>
+</tr>
+<tr>
+<td><code>msa</code>, <code>pre_modification</code>, <code>low_mod_income_area</code>, <code>low_mod_borrower_income</code>, <code>rural</code>, <code>ami</code>, <code>opportunity_zone</code></td>
+<td></td>
+<td>MSA code; pre-modification; the mission fields, <code>Y</code>, <code>N</code></td>
+</tr>
+<tr>
+<td><code>government_insured</code></td>
+<td><code>FH</code> FHA, <code>VA</code> VA, <code>RH</code> Rural Housing, <code>IH</code> Section 184; the rest of the pool is conventional</td>
+<td></td>
+</tr>
+<tr>
+<td><code>next_rate_adjustment</code>, <code>io_first_payment</code></td>
+<td>an ARM pool's next adjustment month, <code>2026-10</code>; the month interest-only loans start paying principal, <code>082012</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>borrowers</code>, <code>seller</code>, <code>mi_cancellation</code></td>
+<td>number of borrowers; seller names; <code>Y</code>, <code>N</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>origination_channel</code>, <code>orig_purpose</code>, <code>orig_occupancy</code></td>
+<td>at origination, for modified and re-performing pools: the codes of <code>channel</code>, <code>purpose</code> and <code>occupancy</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>modification_program</code>, <code>modification_type</code>, <code>modification_count</code></td>
+<td><code>H</code> HAMP, <code>R</code> regular, <code>S</code> standard, <code>T</code> streamlined, <code>O</code> other; <code>R</code> rate, <code>T</code> term, <code>B</code> rate and term, <code>C</code> capitalization, <code>F</code> rate, term and forbearance; the number of modifications</td>
+<td></td>
+</tr>
+<tr>
+<td><code>removal_upb</code></td>
+<td></td>
+<td>the month's removals in dollars: <code>1</code> payoff, <code>2</code> delinquent buyout, <code>3</code> foreclosure, <code>4</code> loss mitigation, <code>5</code> substitution, <code>6</code> other</td>
+</tr>
+<tr>
+<td><code>quartiles</code></td>
+<td><code>MIN</code>, <code>25</code>, <code>MED</code>, <code>75</code>, <code>MAX</code> of <code>loan_amount</code>, <code>rate</code>, <code>net_rate</code>, <code>term</code>, <code>rem_term</code>, <code>age</code>, <code>ltv</code>, <code>cltv</code>, <code>dti</code>, <code>fico</code></td>
+<td>the same, with <code>gross_margin</code> and without <code>net_rate</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>p["mix"]["as_of"]</code> is the month of the file.</p>
+<p>Multifamily, from Ginnie Mae's multifamily pool file:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p["multifamily"]</code>, a loan's <code>now</code></td>
+<td><code>as_of</code>, <code>cusip</code>, <code>pool_id</code>, <code>pool_type</code>, <code>issuer</code>, <code>upb</code>, <code>factor</code>, <code>rate</code>, <code>security_rate</code>, <code>dq30_upb</code>, <code>dq60_upb</code>, <code>dq90_upb</code>, <code>months_delinquent</code>, <code>liquidated</code>, <code>removal_reason</code>, <code>lockout_end</code>, <code>premium_end</code>, <code>penalty</code>, <code>prepayment_terms</code>, <code>non_level</code>, <code>non_level_terms</code>, <code>pi_amount</code>, <code>maturity</code>, <code>state</code>, <code>units</code>, <code>fha_section</code>, <code>insurance_type</code>, <code>green</code>, <code>affordable</code></td>
+</tr>
+<tr>
+<td>A loan in <code>col.loans()</code></td>
+<td><code>pool_id</code>, <code>balance</code>, <code>rate</code>, <code>pass_through_rate</code>, <code>fee_rate</code>, <code>original_term</code>, <code>remaining_term</code>, <code>issue_date</code>, <code>maturity</code>, <code>fha_program</code>, <code>io_period</code>, <code>monthly_pi</code>, <code>penalty_code</code>, <code>penalty_end</code>, <code>remaining_lockout</code>, <code>remaining_penalty</code>, <code>security_type</code>, from the prospectus schedule; <code>now</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Walking the pools by subgroup.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">sg</span> <span class="ow">in</span> <span class="n">col</span><span class="o">.</span><span class="n">subgroups</span><span class="p">():</span>
+    <span class="n">pools</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">col</span><span class="o">.</span><span class="n">pools</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s2">"subgroup"</span><span class="p">]</span> <span class="o">==</span> <span class="n">sg</span><span class="p">[</span><span class="s2">"subgroup"</span><span class="p">]]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sg</span><span class="p">[</span><span class="s1">'subgroup'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pools</span><span class="p">)</span><span class="si">}</span><span class="s2"> pools, </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s1">'balance_now'</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">pools</span><span class="p">)</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> now"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pools</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'pool_id'</span><span class="p">]</span><span class="si">:</span><span class="s2">8</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'pass_through_rate'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%  WAC </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'wac_now'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  "</span>
+              <span class="sa">f</span><span class="s2">"WAM </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'wam_now'</span><span class="p">]</span><span class="si">}</span><span class="s2">  WALA </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'wala_now'</span><span class="p">]</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'balance_now'</span><span class="p">]</span><span class="si">:</span><span class="s2">&gt;13,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>2A: 10 pools, 4,981,164 now
+   BM5024   3.00%  WAC 3.802  WAM 242  WALA 105      3,733,968
+   MA3143   3.00%  WAC 3.750  WAM 237  WALA 109         18,324
+   ...
+2B: 13 pools, 6,358,952 now
+   AL9859   3.00%  WAC 3.569  WAM 229  WALA 118      3,672,489
+   AS7800   3.00%  WAC 3.735  WAM 225  WALA 122          4,535
+   ...
+2C: 2 pools, 21,713,202 now
+   FM4719   3.00%  WAC 3.880  WAM 273  WALA 75     18,277,072
+   FM5231   3.00%  WAC 3.861  WAM 276  WALA 75      3,436,130
+</code></pre></div>
+
+<p><strong>A re-REMIC.</strong> A re-REMIC is a deal whose collateral is classes of earlier deals rather than pools: the trust buys part or all of a class (Fannie Mae 2024-020 group 2 holds four, from 44.9% to 100% of each) and passes what that class pays through its own payment rules. The held class is paid in turn by its own deal's group, which may itself hold classes of other deals, so a re-REMIC group's pools sit one or more levels down, here one to three. The engine follows every branch: from the group to each held class, to the group that pays it in the other deal, through that deal's own rules, down to the groups backed by pools, the leaf groups. Each leaf pool arrives tagged for the top group it feeds, with its <code>level</code> (how many held classes down it sits) and its <code>share</code> of the top group (the share of each held class along the way, times the pool's weight in its leaf group). <code>print(rc)</code> shows the held certificates and the look-through to the leaf groups; <code>components()</code> returns the pools themselves. You set a speed on each pool, and the engine runs each pool at its speed and rolls its cashflows up through the classes held at each level to the class you ask for, each deal's rules deciding what its held class pays. The prepayment model of <a href="../../guide/quick-start/">section 4</a> works unchanged: passed as the speed, it is called on each of these pools too (K: 4.84 years under my_model, 3.85 at a flat 8%). <a href="../../guide/re-remic-trees/">Section 11</a> shows the tree itself, holding by holding.</p>
+<div class="highlight"><pre><span></span><code><span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136BRWW3"</span><span class="p">)</span>                     <span class="c1"># Fannie Mae 2024-020 K</span>
+<span class="n">rc</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rc</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>Fannie Mae 2024-020 Group 2 collateral: underlying (underlying certificates)   37,824,903.96 at issuance (2024-04-30)
+  types         agency FRE 66%, FNM 34%; program Gold PC 62%, MBS 19%, Supers 15%; term 30 81%, 40 19%; fixed 100%; loans conventional 100%; features re-performing 19%, modified 19%   [look-through, 100% of the balance on file]
+  current (202609)  balance 29,269,454.71  factor 0.7738  WAC 5.021%  WAM 185  WALA 185   [through the held certificates to their collateral]
+  loans (202610)  88,767 loans in 184 pools  avg loan 214,425  LTV 91  CLTV 99  DTI 40  FICO 718  TPO 13%   [look-through, 100% of the balance on file]
+                  servicers Multiple 61%; SCR 19%; WELLS FARGO BANK, NATIONAL ASSOCIATION 8%; NEW RESIDENTIAL MORTGAGE LLC 3% and 14 more
+  mix (202610)    rate/term refi 62%, modified 19%, purchase 12%, cash-out refi 7.2%; owner-occupied 87%, investor 11%, second home 2.5%
+                  single-family 76%, PUD 15%, condo 8.5%; first-time buyers 7.5%; retail 87%, correspondent 7.0%, broker 6.3%; with MI 5.9%
+                  30 or more days delinquent 3.6%; 2-4 units 8.4%; modified 19%; CA 17%, NY 8.9%, FL 5.9%; originated 2011 49%, 2013 16%, 2003 12%   [look-through, 100% of the balance on file]
+  holds 4 certificate(s):
+    FNM:2020-034 K     3136BAJC9   68.6% of the class  at issue 6,386,311.01  now 4,399,145.00  WAC 5.046% WAM 231 WALA 119
+    FNM:2022-076 GA    3136BPKW0   49.1% of the class  at issue 8,222,285.20  now 5,628,916.31  WAC 4.039% WAM 347 WALA 120
+    FRE:4286 ET    3137B6SS1   44.9% of the class  at issue 5,047,372.40  now 4,068,970.43  WAC 5.023% WAM 104 WALA 246
+    FRE:5333 B     3137HALF1  100.0% of the class  at issue 18,168,935.35  now 15,060,392.58  WAC 5.377% WAM 192 WALA 154
+  look-through (202610): WAC 5.021%  WAM 185  WALA 185   over 100% of the group, 11 leaf group(s)
+     28.3%  FRE:4016 G8  Gold PC 30-year 5%  WAC 5.358% WAM 163 WALA 185  (pools, 3 down)
+     23.9%  FRE:4030 G7  Gold PC and Gold Giant 30-year 5%  WAC 5.389% WAM 161 WALA 184  (pools, 3 down)
+     19.0%  FNM:2022-076 G5  MBS 40-year 3.5%  WAC 4.038% WAM 316 WALA 149  (pools, 1 down)
+     14.8%  FNM:2019-021 G3  Supers 30-year 4.5%  WAC 5.041% WAM 201 WALA 148  (pools, 2 down)
+     ...
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="n">comps</span> <span class="o">=</span> <span class="n">rc</span><span class="o">.</span><span class="n">components</span><span class="p">()</span>                                <span class="c1"># 185 pools</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="n">by_leaf</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">comps</span><span class="p">:</span>
+    <span class="n">by_leaf</span><span class="p">[(</span><span class="n">u</span><span class="p">[</span><span class="s2">"deal_id"</span><span class="p">],</span> <span class="n">u</span><span class="p">[</span><span class="s2">"group"</span><span class="p">],</span> <span class="n">u</span><span class="p">[</span><span class="s2">"level"</span><span class="p">])]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">deal</span><span class="p">,</span> <span class="n">grp</span><span class="p">,</span> <span class="n">level</span><span class="p">),</span> <span class="n">us</span> <span class="ow">in</span> <span class="n">by_leaf</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">level</span><span class="si">}</span><span class="s2"> down  </span><span class="si">{</span><span class="n">deal</span><span class="si">}</span><span class="s2"> G</span><span class="si">{</span><span class="n">grp</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">us</span><span class="p">)</span><span class="si">}</span><span class="s2"> pools, </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="s1">'share'</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">us</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> of the group"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>3 down  FRE:4016 G8: 22 pools, 28.3% of the group
+3 down  FRE:4030 G7: 21 pools, 23.9% of the group
+1 down  FNM:2022-076 G5: 2 pools, 19.0% of the group
+2 down  FNM:2019-021 G3: 1 pools, 14.8% of the group
+2 down  FRE:3566 G1: 21 pools, 7.0% of the group
+...
+</code></pre></div>
+
+<p>A component carries the same fields as a pool from <code>pools()</code>, plus where it sits: <code>{'key': 'FNM:2024-020/2&gt;FRE:4016/8/pool:A93706', 'pool_key': 'FRE:4016/8/pool:A93706', 'deal_id': 'FRE:4016', 'group': '8', 'pool_id': 'A93706', 'cusip': '312942DK8', 'level': 3, 'share': 0.0109, 'balance_now': 612246.15, 'wac_now': 5.42, 'wam_now': 162, 'wala_now': 192, 'program': 'Gold PC 30-year 5%', 'basis': 'engine', ...}</code>. The <code>key</code> is the pool tagged for the top group, <code>FNM:2024-020/2</code>; <code>pool_key</code> is the pool's own key.</p>
+<div class="highlight"><pre><span></span><code><span class="n">sp</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">Speeds</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">u</span><span class="p">[</span><span class="s2">"key"</span><span class="p">]:</span> <span class="n">my_model</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">comps</span><span class="p">})</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">sp</span><span class="p">)</span>      <span class="c1"># K: WAL 4.84 years, unretired 0</span>
+</code></pre></div>
+
+<p>The same checks hold: every pool at 8% gives exactly the group at 8%, and putting only the Freddie Mac pools at 25% shortens K from 3.47 to 2.29 years. Because the keys carry the top group, a speed set for this group's pools moves only this group's classes: in the same deal, group 1's pools at 25% shorten class GA from 3.70 to 1.78 years and leave K exactly where it was. A tagged key for a whole leaf group, such as <code>"FNM:2024-020/2&gt;FRE:4016/8"</code>, covers all of that group's pools at once. A pool's own key without the tag, <code>"FRE:4016/8/pool:A93706"</code>, also works and applies wherever the pool appears; where both are set, the tagged key wins.</p>
+<p>On the command line, <code>python3 -m remic collateral KEY</code> prints the collateral for a CUSIP's group or every group of a deal, <code>--json</code> gives the dict, and <code>python3 -m remic components KEY</code> lists the collateral components.</p>
+<h2 id="adjustable-rate-collateral"><a class="anchor" href="#adjustable-rate-collateral">5.3 Adjustable-rate collateral</a></h2>
+<p><strong>Adjustable-rate collateral.</strong> An ARM group adds a line with the index, margin, caps and next adjustment date (<code>col.arm</code>), and each ARM pool is flagged with its product and the agency's index code and carries its reset terms (below).</p>
+<div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2014-069"</span><span class="p">)</span>
+<span class="n">ac</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ac</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>Ginnie Mae 2014-069 Group 5 collateral: loans (Ginnie Mae II)   104,785,743.92 at issuance (2014-05-30)
+  at issuance   WAC 2.499%  WAM 223 months  WALA 137 months  original term 360   [the prospectus's assumed characteristics]
+  ARM           index 1-year CMT  margin 1.500%  lifetime cap 11.000%  floor 1.500%  next adjustment October 1, 2014
+  current (202608)  balance 7,206,185.86  factor 0.0688  WAC 5.949%  WAM 98  WALA 262   [330 of 541 listed pools on file, 85% of the listed balance; 5,709 loans in those pools]
+  541 listed pool(s): first 3
+    pool     cusip               balance     WAC     PT  WAM WALA  issued
+    008006   36202J3P1          6,979.50   2.154   1.62   97  263  1992-07-01
+    008008   36202J3R7          4,073.03   2.524   2.00   96  263  1992-07-01
+    008022   36202J4F2         36,771.04   2.175   1.62   97  263  1992-07-01
+</code></pre></div>
+
+<p>One ARM pool: <code>{'key': 'GNM:2014-069/5/pool:080736', 'pool_agency': 'GNM', 'prefix': 'AR', 'product': 'ARM', 'is_arm': True, 'pass_through_rate': 1.625, 'issue_date': '2003-09-01', 'balance': 895346.5, 'wac': 2.311, 'wam': 231, 'wala': 129, 'balance_now': 21017.26, 'wac_now': 6.053, 'wam_now': 83, 'wala_now': 277, 'basis': 'pools'}</code>. Fannie Mae and Freddie Mac ARM pools also carry the agency's index code: Fannie Mae 2024-003 group 1's 284 ARM pools have codes <code>037</code> (176 pools), <code>010</code> (67) and <code>042</code> (33).</p>
+<div class="highlight"><pre><span></span><code><span class="n">comps</span> <span class="o">=</span> <span class="p">[</span><span class="n">u</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">a</span><span class="o">.</span><span class="n">collateral_components</span><span class="p">()</span> <span class="k">if</span> <span class="n">u</span><span class="p">[</span><span class="s2">"group"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"5"</span><span class="p">]</span>     <span class="c1"># the components the engine runs</span>
+<span class="n">sp</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">Speeds</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">u</span><span class="p">[</span><span class="s2">"key"</span><span class="p">]:</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span> <span class="o">+</span> <span class="mi">5</span> <span class="o">*</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">m</span> <span class="o">/</span> <span class="mi">24</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">360</span><span class="p">)]}</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">comps</span><span class="p">})</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"WF"</span><span class="p">)</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="n">sp</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">to_text</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>Ginnie Mae 2014-069 WF 38379BF94  settle 2026-11-02  state month 202609  speed 325 collateral components set (cpr)  index SOFR30A 3.65 (given)
+face at settlement 6,959,290.39  accrued interest 795.39  (dollars)
+period       date   coupon        begin bal        principal         interest             cash          end bal
+     3 2026-12-21   4.1145     6,959,290.39       123,435.63        23,861.55       147,297.18     6,835,854.76
+     4 2027-01-20   4.1145     6,835,854.76       123,333.15        23,438.32       146,771.47     6,712,521.61
+     5 2027-02-22   4.1145     6,712,521.61       123,130.49        23,015.45       146,145.94     6,589,391.12
+... 125 more payments
+ total                                          6,959,290.39       858,682.78     7,817,973.17
+</code></pre></div>
+
+<p><strong>Rate resets.</strong> Each ARM pool carries its reset terms under <code>arm</code>; <code>next_reset</code> is the pool-file month the next new rate shows in.</p>
+<ul>
+<li><strong>Where the terms come from.</strong> Fannie Mae and Freddie Mac: the agency's monthly pool file. Ginnie Mae: the pool's record in Ginnie Mae's pool supplemental file when you keep that file (index, a 30- or 45-day lookback, security and gross margins, initial, annual and lifetime caps, next adjustment date; source 'pool supplemental file'), else the group's prospectus terms (index, margin, lifetime cap and floor, annual reset with a 45-day lookback and 1% caps).</li>
+<li><strong>The index a pool resets on today.</strong> The agency's index code is mapped to the current index: the LIBOR codes to their Term SOFR fallbacks (6-month Term SOFR + 0.42826, 12-month Term SOFR + 0.71513; Ginnie Mae moved its 1-year LIBOR pools there in 2023), the CMT codes to the constant-maturity Treasury index, COFI to its replacement, the 6-month Treasury bill codes to <code>TBILL_6M</code>. Fannie Mae's codes follow its Single-Family Single-Class Disclosure Glossary: a 12-month average of 1-year CMT (codes 006, 008) runs on <code>CMT_1Y</code>.</li>
+<li><strong>Codes with no index.</strong> A pool whose code names no index the API carries (the agencies' 'mixed indices' code 555, and Freddie Mac's COFI, code 027) is held at its current rate, and <code>index_description</code> says which code it has.</li>
+<li><strong>Step-rate pools.</strong> Freddie Mac's modified step-rate pools (prefixes HA and HB) step to a capped rate and stay there; they are fixed-rate pools, not ARMs.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2024-003"</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span><span class="o">.</span><span class="n">pools</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s2">"arm"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">p</span><span class="p">[</span><span class="s2">"arm"</span><span class="p">][</span><span class="s2">"index"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"TERM_SOFR_12M"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"cusip"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"wac_now"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"pass_through_rate"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"arm"</span><span class="p">])</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>31371MFZ5 6.707 5.972
+{'index': 'TERM_SOFR_12M', 'ticker': 'TSFR12M Index', 'index_spread': 0.71513, 'index_code': '037', 'index_description': '1-year LIBOR, now its cash fallback (12-month Term SOFR + 0.71513)', 'mortgage_margin': 2.25, 'mbs_margin': 1.75, 'reset_months': 12, 'months_to_next_reset': 10, 'next_reset': '2027-07', 'lookback_days': 45, 'initial_fixed_years': 5, 'initial_cap_up': 5.0, 'initial_cap_down': 5.0, 'periodic_cap_up': 2.0, 'periodic_cap_down': 2.0, 'life_ceiling': 10.113, 'life_floor': 2.25, 'source': 'pool factor file', 'as_of': '202609'}
+</code></pre></div>
+
+<p><strong>Index paths for ARM pools.</strong> The indices ARM pools reset on are optional in a cashflow call. <code>d.indices()</code> lists them with <code>required</code> False, the groups holding the pools and how many pools; <code>k.arm_indices()</code> lists those behind a class's group.</p>
+<ul>
+<li><strong>Not given (the default):</strong> the index is held at its current level, the level the group's seasoned pools imply (current rate less margin and fallback spread). A fully indexed pool keeps its rate. A pool still in its initial fixed period moves to its fully indexed rate at its first reset. With fill="basis" (<a href="../../guide/floating-rate-classes-and-indices/">section 9</a>), the index instead moves with the anchor index, at today's spread to it.</li>
+<li><strong>Given:</strong> a flat value or a monthly vector, month 1 = the first projected month, the last value carrying forward. At each reset month the pool's rate becomes the index (looked back by the pool's lookback) plus the fallback spread and the mortgage margin, rounded to 1/8%, within the initial or periodic cap and the lifetime ceiling and floor. The net rate is the gross rate less (mortgage margin − MBS margin).</li>
+</ul>
+<p>The new rates set each pool's scheduled payment and move the group's collateral rate, so WAC classes, excess-interest IOs and collateral-rate caps follow them.</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">indices</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="s2">"index"</span><span class="p">],</span> <span class="n">e</span><span class="p">[</span><span class="s2">"ticker"</span><span class="p">],</span> <span class="s2">"required"</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">"required"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"optional"</span><span class="p">,</span> <span class="n">e</span><span class="p">[</span><span class="s2">"classes"</span><span class="p">],</span> <span class="n">e</span><span class="p">[</span><span class="s2">"groups"</span><span class="p">],</span> <span class="n">e</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pools"</span><span class="p">))</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"AI"</span><span class="p">)</span>                 <span class="c1"># IO on group 1's excess interest over AF</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">indices_needed</span><span class="p">(),</span> <span class="n">k</span><span class="o">.</span><span class="n">arm_indices</span><span class="p">())</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>SOFR30A SOFR30A Index required ['AF'] [] None
+TERM_SOFR_12M TSFR12M Index optional [] ['1'] 176
+CMT_1Y H15T1Y Index optional [] ['1'] 67
+TERM_SOFR_6M TSFR6M Index optional [] ['1'] 33
+['SOFR30A'] ['CMT_1Y', 'TERM_SOFR_12M', 'TERM_SOFR_6M']
+</code></pre></div>
+
+<p>AI needs SOFR30A because its coupon is the collateral's interest less AF's. The three ARM indices are optional. Coupons in months 1, 7, 13, 19, 25 and 37, and total interest: held flat, 12-month Term SOFR at 2%, and rising from 3.6% to 6% over two years.</p>
+<div class="highlight"><pre><span></span><code><span class="n">up</span> <span class="o">=</span> <span class="p">[</span><span class="mf">3.6</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">m</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">24</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">6.0</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="p">({</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">,</span> <span class="s2">"TERM_SOFR_12M"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">,</span> <span class="s2">"TERM_SOFR_12M"</span><span class="p">:</span> <span class="n">up</span><span class="p">}):</span>
+    <span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">idx</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">coupon</span><span class="p">()[</span><span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">37</span><span class="p">)],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">interest</span><span class="p">())</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>[1.435, 1.468, 1.439, 1.439, 1.438, 1.437] 1,428,960
+[1.407, 0.47, 0.229, 0.22, 0.209, 0.184] 250,198
+[1.435, 1.672, 1.768, 2.484, 2.619, 3.072] 2,702,893
+</code></pre></div>
+
+<p>The 1-year CMT and 6-month Term SOFR pools are held flat in all three runs. Ginnie Mae 2014-069 WI (Group 5 WACR less the rate of WF) under 1-year CMT held flat and at 6%, in months 1, 3, 6, 9, 12, 24 and 36 of the cashflows (month 1 is the December 2026 payment):</p>
+<div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2014-069"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"WI"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">indices_needed</span><span class="p">(),</span> <span class="n">w</span><span class="o">.</span><span class="n">arm_indices</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="p">({</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">},</span> <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">,</span> <span class="s2">"CMT_1Y"</span><span class="p">:</span> <span class="mf">6.0</span><span class="p">}):</span>
+    <span class="n">cf</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">idx</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">coupon</span><span class="p">()[</span><span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">36</span><span class="p">)])</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>['SOFR30A'] ['CMT_1Y']
+[1.343, 1.344, 1.344, 1.345, 1.346, 1.349, 1.353]
+[2.166, 2.166, 2.166, 2.166, 3.084, 3.224, 3.228]
+</code></pre></div>
+
+<p>Group 5's pools reset once a year, in October, January, April or July, each cohort between a fifth and a third of the balance (the dates are in Ginnie Mae's supplemental file). A new rate accrues through the month it takes effect and is paid the month after, so the October pools' reset is in the November payment, before this buyer's first payment in December; the January pools' shows in February (month 3), April's in May (month 6), July's in August (month 9), and October's again in November (month 12). At 6% each cohort climbs within its 1% annual cap, so the coupon rises in steps for three years toward CMT plus the pools' margins. Held flat, each cohort moves only to the level the group's own pools imply, and the coupon barely changes.</p>
+<p><strong>Re-REMICs.</strong> An index path reaches the pools under the held certificates, and their principal follows. A re-REMIC class whose coupon is its collateral's rate (a WAC class, an excess-interest IO, a cap at the collateral rate) follows the held certificates' own coupons under the same scenario:</p>
+<ul>
+<li>A held floater or inverse floater moves by its formula.</li>
+<li>A held WAC or excess class moves through its own deal's collateral, ARM resets included.</li>
+</ul>
+<p>The group's rate moves by the held coupons' change from their latest reported coupons, weighted by the held balances. A held class whose model does not give back its reported coupon at today's index is held at that coupon instead.</p>
+<div class="highlight"><pre><span></span><code><span class="n">ti</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2018-018"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"TI"</span><span class="p">)</span>   <span class="c1"># excess of held inverse IOs over ST</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.65</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">ti</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="n">s</span><span class="p">})</span><span class="o">.</span><span class="n">coupon</span><span class="p">()[</span><span class="mi">11</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>1.0 0.087
+3.65 0.087
+6.0 0.073
+</code></pre></div>
+
+<p>TI stays near its reported 0.087% because ST passes through most of the held IOs' interest; holding the held rate flat had given 5.1% at 6%.</p>
+<p>Speeds, projections, trees, validation and waterfall methods have their own sections.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/quick-start/"><span>Previous</span>4. Quick start</a><a class="next" href="../../guide/current-state-and-speeds/"><span>Next</span>6. Current state and speeds</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

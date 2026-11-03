@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A deal page app · Examples · Waterfall Engine</title>
+<meta name="description" content="App level: print a deal page for a CUSIP (or an agency-qualified deal id).">
+<link rel="canonical" href="https://waterfallengine.com/examples/a-deal-page-app/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="A deal page app · Examples · Waterfall Engine">
+<meta property="og:description" content="App level: print a deal page for a CUSIP (or an agency-qualified deal id).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/examples/a-deal-page-app/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page example-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">Examples</a></p>
+    <ol class="toc">
+<li><a href="../../examples/lookup/">1. Lookup</a>
+</li>
+<li><a href="../../examples/collateral/">2. Collateral</a>
+</li>
+<li><a href="../../examples/cashflows/">3. Cashflows</a>
+</li>
+<li><a href="../../examples/prepay-models/">4. Prepayment models</a>
+</li>
+<li><a href="../../examples/indices/">5. Indices</a>
+</li>
+<li><a href="../../examples/price-yield/">6. Price and yield</a>
+</li>
+<li><a href="../../examples/scenarios/">7. Scenarios</a>
+</li>
+<li><a href="../../examples/structure/">8. Structure</a>
+</li>
+<li><a href="../../examples/the-command-line/">The command line</a>
+</li>
+<li class="current"><a href="./">A deal page app</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">Examples</a></p>
+    <h1>A deal page app</h1>
+<p>App level: print a deal page for a CUSIP (or an agency-qualified deal id).</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span><span class="nv">REMIC_DEALS_DB</span><span class="o">=</span>/path/to/deals.db<span class="w"> </span>python3<span class="w"> </span>examples/deal_page.py<span class="w"> </span>3136B5K95<span class="w"> </span><span class="o">[</span>--json<span class="o">]</span>
+</code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="n">key</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">obj</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">if</span> <span class="s2">":"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">key</span> <span class="k">else</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>   <span class="c1"># the Class behind a CUSIP, or the Deal behind a deal id</span>
+<span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">deal</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="s2">"deal"</span><span class="p">,</span> <span class="n">obj</span><span class="p">)</span>              <span class="c1"># a Class carries its deal</span>
+<span class="bp">cls</span> <span class="o">=</span> <span class="n">obj</span> <span class="k">if</span> <span class="n">deal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">obj</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="k">if</span> <span class="s2">"--json"</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">deal</span><span class="o">.</span><span class="n">summary</span><span class="p">(),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">if</span> <span class="bp">cls</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="n">cusip</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">deal</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> class </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> (group </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="n">group_number</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">remic.summary</span><span class="w"> </span><span class="kn">import</span> <span class="n">deal_page</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">deal_page</span><span class="p">(</span><span class="n">deal</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">cusip</span> <span class="k">if</span> <span class="bp">cls</span> <span class="k">else</span> <span class="kc">None</span><span class="p">))</span>
+</code></pre></div><h2>What it prints</h2><div class="output"><div class="highlight"><pre><span></span><code>$ python3 examples/deal_page.py 3136B5K95
+3136B5K95 -&gt; Fannie Mae 2019-053 class FA (group 1)
+FNM:2019-053   Fannie Mae 2019-053 SF   closed 2019-08-30   original 100,000,000   1 group(s)   coverage full
+state as of 202609   current 13,672,272   factor 0.136723
+
+Group 1: original 100,000,000  collateral 100,000,000 (loans)   current 13,672,272 as of 202609
+  CPR 1m 2.9% 3m 10.0% 6m 10.9% 12m - (pool, wac 5.121, 175m left)
+  Class  CUSIP      Kind     Type                  Coupon        Original         Current     Factor  Final
+&gt; FA     3136B5K95  regular  PT/FLT/AFC                 -     100,000,000      13,672,272   0.136723  2049-09
+  IA     3136B5L29  regular  NTL/WAC/IO                 -    100,000,000n      13,672,272   0.136723  2049-09
+
+No group: R (residual)
+
+Index SOFR30A (SOFR30A Index): 1 class(es); printed LIBOR_1M (US0001M Index), now SOFR30A + 0.11448
+Index CMT_1Y (H15T1Y Index): ARM pools of group(s) 1 -- optional, held at its current level when not given
+Index TERM_SOFR_12M (TSFR12M Index): ARM pools of group(s) 1 -- optional, held at its current level when not given
+Index TERM_SOFR_6M (TSFR6M Index): ARM pools of group(s) 1 -- optional, held at its current level when not given
+
+* initial rate of a floating / weighted-average class;  n = notional
+</code></pre></div></div>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../examples/the-command-line/"><span>Previous</span>The command line</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

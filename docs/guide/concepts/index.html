@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Concepts · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="Everything starts from a CUSIP or an agency-qualified deal id.">
+<link rel="canonical" href="https://waterfallengine.com/guide/concepts/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="3. Concepts · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="Everything starts from a CUSIP or an agency-qualified deal id.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/concepts/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li class="current"><a href="./">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>3. Concepts</h1>
+<p>Everything starts from a CUSIP or an agency-qualified deal id. The API reads three local databases and computes the rest on your machine.</p>
+<p><strong>Identifiers.</strong> A deal id always carries its agency: <code>FNM:2019-053</code>, <code>GNM:2024-051</code>, <code>FRE:4452</code>. A bare series such as <code>2026-001</code> is never guessed, because Fannie and Ginnie both use it. A CUSIP finds its deal, class and group directly.</p>
+<p><strong>The three databases.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Database</th>
+<th>What it holds</th>
+<th>Who builds it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deal database (<code>deals.db</code>)</td>
+<td>Each deal as issued: groups, classes, collateral, held certificates, exchange combinations, notional references, coupon rules</td>
+<td>Shipped by us</td>
+</tr>
+<tr>
+<td>State database (<code>state.db</code>)</td>
+<td>Current balances and factors per class; each listed pool's balance, factor, WAC, WAM, WALA and loan count, month by month; group, pool and cohort speeds</td>
+<td>Built on your machine from the agencies' monthly factor files</td>
+</tr>
+<tr>
+<td>Model layer (<code>model.db</code>)</td>
+<td>Validation summaries and the waterfall structures</td>
+<td>Shipped by us</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Groups and the re-REMIC tree.</strong> A deal is split into groups, each paid from its own collateral. A re-REMIC group holds classes of other deals instead of loans, and those deals may hold classes of others in turn. Followed down, the holdings form a tree: the group you start from is the top group, the groups whose collateral is loans are its leaf groups, and a leaf's level counts the held classes between them, one down for a class of a deal held directly, two down for one held through it, and so on.</p>
+<p><strong>Current means the state month.</strong> Balances, factors and speeds are as of the latest factor month in your state database for that deal. Projections start from that month: the balance after its distribution is the starting balance, and period 1 pays in the following month. Periods count from the state month, so a buyer settling two months later gets period 3 as the first row, as in the printouts of <a href="../../guide/cashflow-projections/">section 7</a>.</p>
+<p><strong>Results are plain data.</strong> Summaries are dictionaries ready for JSON; cashflow rows carry real dates; nothing is printed unless you ask for a page.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/installation/"><span>Previous</span>2. Installation</a><a class="next" href="../../guide/quick-start/"><span>Next</span>4. Quick start</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

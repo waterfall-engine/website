@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waterfall Engine · Agency CMO analytics</title>
+<meta name="description" content="Agency CMO analytics: class-level cashflows, price/yield, WAL and duration for Ginnie Mae, Fannie Mae and Freddie Mac REMICs, modelled from each deal&#x27;s own payment rules.">
+<link rel="canonical" href="https://waterfallengine.com/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="Waterfall Engine · Agency CMO analytics">
+<meta property="og:description" content="Agency CMO analytics: class-level cashflows, price/yield, WAL and duration for Ginnie Mae, Fannie Mae and Freddie Mac REMICs, modelled from each deal&#x27;s own payment rules.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/code.css">
+
+</head>
+<body class="landing">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="guide/">User's Guide</a>
+      <a href="examples/">Examples</a>
+      <a href="validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="landing">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Agency CMO analytics</h1>
+      <p class="lead">Class-level cashflows, price/yield, WAL and duration for Ginnie Mae, Fannie Mae and Freddie Mac REMICs, modelled from each deal's own payment rules.</p>
+      <p class="cta"><a class="button" href="guide/">Read the user's guide</a> <a class="button secondary" href="examples/">See it run</a> <a class="button secondary" href="https://github.com/waterfall-engine">GitHub</a></p>
+    </div>
+  </section>
+
+  <section class="wrap features">
+    <h2>What it does</h2>
+    <ul class="feature-grid">
+      <li><strong>Look up any class by CUSIP</strong> and see its deal, group, current balance, factor and collateral.</li>
+      <li><strong>Project class cashflows</strong> month by month on the agency's payment dates: principal, interest, accretion and balances.</li>
+      <li><strong>Price and yield</strong>: price from yield, yield from price, discount margin, WAL, modified and Macaulay duration, convexity.</li>
+      <li><strong>Floating and inverse coupons</strong> set from your own index paths (SOFR and others), with each class's caps, floors and multipliers applied.</li>
+      <li><strong>Your own prepayment assumptions</strong>: a flat CPR or PSA, a CPR or SMM vector, different speeds for each collateral pool, or your own prepayment model.</li>
+      <li><strong>Re-REMICs</strong>: groups backed by other deals' classes are projected through every layer down to the pools underneath.</li>
+      <li><strong>Scenario runs</strong>: build a deal once, then run many speed and rate scenarios quickly.</li>
+    </ul>
+  </section>
+
+  <section class="wrap sample">
+    <h2>A typical session</h2>
+    <p>A typical session goes from a CUSIP to dated cashflows and a yield in a few calls.</p>
+    <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136BWZ66"</span><span class="p">)</span>                 <span class="c1"># the class behind a CUSIP: Fannie Mae 2025-060 BP, a 5% PAC</span>
+
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+
+<span class="n">cf</span><span class="o">.</span><span class="n">dates</span><span class="p">()</span>                     <span class="c1"># payment dates, on the deal's agency calendar</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">principal</span><span class="p">()</span>                 <span class="c1"># principal paid each date, in dollars</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">interest</span><span class="p">()</span>                  <span class="c1"># interest paid</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">cash</span><span class="p">()</span>                      <span class="c1"># interest + principal</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">principal</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>          <span class="c1"># any column per $100 of face at settlement</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">cf</span><span class="p">)</span>                      <span class="c1"># the rows as a table; cf.to_text(per=100)</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">wal</span><span class="p">()</span>                       <span class="c1"># weighted average life, years from settlement</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mf">100.5</span><span class="p">)</span>    <span class="c1"># yield, durations, on the same settlement and speed</span>
+</code></pre></div>
+    <p class="more"><a href="guide/quick-start/">Quick start in the user's guide</a></p>
+  </section>
+
+  <section class="wrap how">
+    <h2>How it works</h2>
+    <p>Each deal's principal and interest rules are modelled from that deal's own structure: sequential, pro rata, PAC and support schedules, accrual classes, exchangeable classes and notional IOs. Collateral is followed pool by pool from the agencies' monthly factor files, so projections start from current balances.</p>
+    <p class="more"><a href="validation/">The model against each deal's published tables</a></p>
+  </section>
+
+  <section class="wrap status">
+    <h2>Status</h2>
+    <p>In active development. Access is by arrangement. Get in touch if you would like to try it.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

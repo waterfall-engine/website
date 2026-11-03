@@ -1,0 +1,209 @@
+$ python3 -m remic lookup 3136BWZ66
+{
+ "cusip": "3136BWZ66",
+ "deal_id": "FNM:2025-060",
+ "agency": "FNM",
+ "series": "2025-060",
+ "deal_name": "Fannie Mae 2025-060",
+ "class": "BP",
+ "kind": "regular",
+ "group": "2",
+ "is_notional": false,
+ "also": []
+}
+
+$ python3 -m remic page 3136BWZ66
+FNM:2025-060   Fannie Mae 2025-060 SF   closed 2025-07-31   original 1,112,954,369   9 group(s)   re-REMIC   coverage full
+state as of 202609   current 890,673,827   factor 0.800279
+
+Group 1: original 105,000,000  collateral 105,000,000 (loans)   current 76,372,434 as of 202609
+  CPR 1m 10.2% 3m 12.8% 6m 22.1% 12m - (pool, wac 6.660, 345m left)
+  Class  CUSIP      Kind     Type                  Coupon        Original         Current     Factor  Final
+  A      3136BWY26  regular  SEQ/FIX                5.000      24,559,000      15,016,478   0.611445  2051-11
+  FA     3136BWY67  regular  PT/FLT                     -      70,000,000      50,914,956   0.727357  2055-08
+  SA     3136BWY83  regular  NTL(PT)/INV/IO             -     70,000,000n      50,914,956   0.727357  2055-08
+  V      3136BWY34  regular  SEQ/AD/FIX             5.000       4,391,000       4,028,364   0.917414  2036-08
+  Z      3136BWY42  regular  SEQ/FIX/Z              5.000       6,050,000       6,412,636   1.059940  2055-08
+  AT     3136BW3L8  exchange PT/FIX                 5.000      35,000,000      25,457,478   0.727357  2055-08
+
+$ python3 -m remic collateral FNM:2021-011
+Fannie Mae 2021-011 Group 1 collateral: loans (UMBS and Supers 15-year 1.5%)   150,000,000.00 at issuance (2021-02-26)
+  at issuance   WAC 2.217%  WAM 178 months  WALA 1 month  original term 180   [the prospectus's assumed characteristics]
+  types         agency FNM 99%, FRE 1%; program UMBS 99%, Supers 1%; term 15 100%; fixed 100%; loans conventional 100%   [pools, 100% of the balance on file]
+  current (202609)  balance 70,711,540.50  factor 0.4714  WAC 2.211%  WAM 106  WALA 68   [2 of 2 listed pools on file, 100% of the listed balance]
+  loans (202610)  18,275 loans in 2 pools  avg loan 322,204  LTV 58  DTI 31  FICO 779  TPO 49%  buyouts 0.01%/month   [pools, 100% of the balance on file]
+                  servicers Multiple 99%; SCR 1%
+  mix (202610)    rate/term refi 81%, cash-out refi 13%, purchase 5.4%; owner-occupied 96%, second home 3.5%, investor 0.5%; single-family 62%, PUD 31%, condo 7.0%
+                  first-time buyers 1.7%; retail 51%, broker 31%, correspondent 18%; with MI 0.1%; 30 or more days delinquent 0.3%; 2-4 units 0.3%
+                  CA 31%, NJ 5.8%, VA 4.9%; originated 2020 86%, 2021 14%   [pools, 100% of the balance on file]
+  2 listed pool(s):
+    pool     cusip               balance     WAC     PT  WAM WALA  issued        loans  avg loan  LTV FICO
+    MA4260   31418DWW8    149,154,236.81   2.217   1.50  178    1  2021-01-01    9,370   322,184   58  779
+    SB8092   3132D57D8        845,763.19   2.217   1.50  178    1  2021-02-01    8,905   325,538   59  774
+
+Fannie Mae 2021-011 Group 2 collateral: loans (UMBS 30-year 3%)   78,181,931.36 at issuance (2021-02-26)
+  at issuance   WAC 3.776%  WAM 325 months  WALA 29 months  original term 360   [the prospectus's assumed characteristics]
+  types         agency FNM 89%, FRE 11%; program UMBS 100%; term 30 100%; fixed 100%; loans conventional 100%   [pools, 100% of the balance on file]
+  subgroup 2A         20,197,755.03  WAC 3.816%  WAM 315  WALA 38
+  subgroup 2B         23,728,916.71  WAC 3.589%  WAM 301  WALA 51
+  subgroup 2C         34,255,259.62  WAC 3.881%  WAM 347  WALA 8
+  current (202609)  balance 33,053,318.66  factor 0.4228  WAC 3.808%  WAM 260  WALA 88   [25 of 25 listed pools on file, 100% of the listed balance]
+  loans (202610)  649,879 loans in 25 pools  avg loan 219,972  LTV 76  DTI 36  FICO 743  TPO 45%  buyouts 0.01%/month   [pools, 100% of the balance on file]
+
+$ python3 -m remic components 3136BRWW3
+key                                          kind      lvl   share          balance    WAC  WAM WALA  program
+FNM:2024-020/2>FNM:2019-021/3/pool:BM5055    pool        2  14.84%       36,534,114  5.041  201  148  Supers
+FNM:2024-020/2>FNM:2022-076/5/pool:BF0126    pool        1  11.12%       13,488,043  4.072  314  151  MBS
+FNM:2024-020/2>FNM:2022-076/5/pool:BF0144    pool        1   7.87%        9,545,442  3.990  319  146  MBS
+FNM:2024-020/2>FRE:3515/6/pool:A31185        pool        2   0.02%           43,221  5.291   97  259  Gold PC
+FNM:2024-020/2>FRE:3515/6/pool:A31936        pool        2   0.01%           19,082  5.250  102  258  Gold PC
+FNM:2024-020/2>FRE:3515/6/pool:A35607        pool        2   0.01%           16,944  5.250   99  255  Gold PC
+FNM:2024-020/2>FRE:3515/6/pool:A36012        pool        2   0.01%           15,217  5.155   81  254  Gold PC
+FNM:2024-020/2>FRE:3515/6/pool:A36287        pool        2   0.00%            8,215  5.000   42  254  Gold PC
+FNM:2024-020/2>FRE:3515/6/pool:A37224        pool        2   0.02%           51,622  5.500  104  254  Gold PC
+FNM:2024-020/2>FRE:3515/6/pool:A37351        pool        2   0.07%          178,268  5.500  101  253  Gold PC
+FNM:2024-020/2>FRE:3515/6/pool:A37501        pool        2   0.02%           45,571  5.500  108  252  Gold PC
+
+$ python3 -m remic speeds FNM:2021-011
+Fannie Mae 2021-011 Group 1 (loans)
+  own     CPR 1m 6.6252 3m 5.8512 6m 5.4517 12m None (pool, as of 202609)
+  pools   CPR 1m 6.1 3m 5.3 6m 5.0 12m -  (2 of 2 listed pools on file, as of 202609)
+  cohort  CPR 1m 5.3 3m 5.6 6m 5.3 12m -  blend of FNCI 1.5 2021, FGCI 1.5 2021 (2,250 pools, as of 202610)
+           99.4%  FNCI 1.5 2021                      CPR 3m 5.6  (1,248 pools)
+            0.6%  FGCI 1.5 2021                      CPR 3m 5.4  (1,002 pools)
+          note: 2 listed pool(s) placed by the pool factor file
+  history 202602:4.2  202603:4.1  202604:4.8  202605:4.7  202606:5.6  202607:5.8  202608:5.2  202609:6.6
+  pools (202609)
+    pool      share  CPR1  CPR3  CPR6 CPR12    WAC WALA   loans  avg loan  LTV FICO  TPO  servicer
+    MA4260    99.4%   6.1   5.3   4.9     -   2.21   68   9,370   322,184   58  779   49  Multiple
+    SB8092     0.6%   5.4   5.8   5.8     -   2.22   67   8,905   325,538   59  774   53  SCR
+
+$ python3 -m remic cashflow 3136BWZ66 --settle 2026-11-02 --cpr 8
+Fannie Mae 2025-060 class BP 3136BWZ66  from state month 202609, settle 2026-11-02  accrued interest 2,142.99
+ per date                  begin   coupon       interest      principal    accretion              end
+   3 2026-12-28    15,429,523.52   5.0000      64,289.68     154,481.72         0.00    15,275,041.80
+   4 2027-01-25    15,275,041.80   5.0000      63,646.01     153,387.51         0.00    15,121,654.29
+   5 2027-02-25    15,121,654.29   5.0000      63,006.89     152,300.90         0.00    14,969,353.38
+   6 2027-03-25    14,969,353.38   5.0000      62,372.31     151,221.86         0.00    14,818,131.53
+   7 2027-04-26    14,818,131.53   5.0000      61,742.21     150,150.31         0.00    14,667,981.22
+   8 2027-05-25    14,667,981.22   5.0000      61,116.59     149,086.21         0.00    14,518,895.01
+   9 2027-06-25    14,518,895.01   5.0000      60,495.40     148,029.51         0.00    14,370,865.50
+  10 2027-07-26    14,370,865.50   5.0000      59,878.61     146,980.16         0.00    14,223,885.34
+  11 2027-08-25    14,223,885.34   5.0000      59,266.19     145,938.11         0.00    14,077,947.23
+  12 2027-09-27    14,077,947.23   5.0000      58,658.11     144,903.30         0.00    13,933,043.93
+
+$ python3 -m remic price_yield 3136BWZ66 --settle 2026-11-02 --cpr 8 --price 100.5
+{
+ "class": "BP",
+ "settle": "2026-11-02",
+ "face": 15429523.51911588,
+ "notional": false,
+ "price": 100.5,
+ "accrued_interest": 0.013888888888888888,
+ "dirty_price": 100.51388888888889,
+ "yield": 4.8748522354638,
+ "yield_monthly": 4.826068470559901,
+ "wal": 5.88719234448852,
+ "first_payment": "2026-12-28",
+
+$ python3 -m remic yield_table 3136BWZ66 --settle 2026-11-02 --cpr 4,8,15,25 --price 100.5
+Fannie Mae 2025-060 BP 3136BWZ66  settle 2026-11-02  price 100.5
+speed            price    yield     wal    mdur       dm  window
+cpr 4         100.5000   4.9280    9.21   6.764        -  2026-12-28 - 2047-02-25
+cpr 8         100.5000   4.8749    5.89   4.741        -  2026-12-28 - 2041-06-25
+cpr 15        100.5000   4.8026    3.92   3.370        -  2026-12-28 - 2036-12-26
+cpr 25        100.5000   4.6503    2.30   2.093        -  2026-12-28 - 2032-11-26
+
+$ python3 -m remic indices FNM:2024-003
+[
+ {
+  "index": "SOFR30A",
+  "ticker": "SOFR30A Index",
+  "description": "30-day Average SOFR (FRBNY)",
+  "classes": [
+   "AF"
+  ],
+  "printed": [],
+  "index_codes": [
+   "SOFR28"
+  ],
+
+$ python3 -m remic rules
+
+Payment day (rolled to the next business day; weekends and US Federal
+Reserve holidays):
+  Fannie Mae REMIC ......................... 25th
+  Freddie Mac REMIC, standard (Gold-era) ... 15th
+  Freddie Mac REMIC, 55-day (UMBS-era) ..... 25th
+  Freddie Mac REMIC, 75-day ................ 15th
+  Freddie Mac REMIC, series 176-486 ........ 15th
+  Ginnie Mae REMIC on Ginnie I (remic1) .... 16th
+  Ginnie Mae REMIC on Ginnie II (remic2) ... 20th
+Accrual period (30/360, always 30 days):
+  delay classes (fixed rate, PO/IO strips, WAC classes and every class not
+  named a no-delay class): the calendar month before the payment month;
+  no-delay classes (most floating and inverse floating classes, the
+  'Delay (in days) 0' classes of a Ginnie floater table, Freddie DELAY_DAYS
+  000, Fannie 'No-Delay Classes'): from the payment day of the previous
+  month to the day before this month's payment day.
+Record date: the last day of the month before the payment month for delay
+  classes; the day before the payment day for no-delay classes. A buyer
+  settling on or before the record date receives that payment.
+Accrued interest at settlement: 30/360 days from the start of the accrual
+  period the settlement date falls in, to the settlement date.
+Index (floating classes): the value the caller supplies for projected
+  month k is the one used for the accrual period that pays in month k.
+
+
+$ python3 -m remic tree FRE:5615 --depth 2
+Freddie Mac 5615 (FRE:5615)  as of 202611
+  FRE:5615 G1  [loans]  bal 100,760,029  7.8 CPR (realized)  validated 15/15
+    loans/pools: 1 row(s), 111,358,967 at issue
+  FRE:5615 G2  [loans]  bal 133,590,973  11.1 CPR (pool)  validated 15/15
+    loans/pools: 12 row(s), 319,001,448 at issue
+  FRE:5615 G3  [loans]  bal 74,525,684  18.2 CPR (pool)  validated 18/18
+    loans/pools: 10 row(s), 181,802,956 at issue
+  FRE:5615 G4  [loans]  bal 147,771,642  9.9 CPR (pool)  validated 15/15
+    loans/pools: 3 row(s), 331,643,178 at issue
+  FRE:5615 G5  [loans]  bal 268,192,383  4.7 CPR (pool)  validated 15/15
+    loans/pools: 23 row(s), 606,887,610 at issue
+  FRE:5615 G6  [loans]  bal 118,161,142  13.0 CPR (pool)  validated 30/30
+
+$ python3 -m remic holders 3137HB6F6
+FRE:5615 G7 7a  share 100.00%  held now 16,195,719
+
+$ python3 -m remic validation FRE:4452
+FRE:4452 G1  validated against the prospectus tables: 89/90 WALs within 0.25 years  classes BF, BS, BV, BZ, CF, CS, CV, CZ, PB, PC, PF, PS, TN, VB, VC, ZB, ZC, ZT
+FRE:4452 G2  validated against the prospectus tables: 5/5 WALs within 0.25 years  classes W
+FRE:4452 G3  validated against the prospectus tables: 25/25 WALs within 0.25 years  classes AK, AN, DN, VA, ZA
+FRE:4452 G4  validated against the prospectus tables: 25/25 WALs within 0.25 years  classes JB, JL, JZ, VJ, ZJ
+FRE:4452 G5  validated against the prospectus tables: 20/20 WALs within 0.25 years  classes GA, GI, GZ, VG
+FRE:4452 G7  validated against the prospectus tables: 15/15 WALs within 0.25 years  classes LA, LI, LY
+
+$ python3 -m remic leaves 3136BRWW3
+FNM:2024-020 G2 leaves:
+  FRE:4016 G8   28.3%  CPR 1m 14.0% 3m 8.7% 6m 6.7%  (pool, 3 down)
+  FRE:4030 G7   23.9%  CPR 1m 1.4% 3m 1.6% 6m 8.9%  (pool, 3 down)
+  FNM:2022-076 G5   19.0%  CPR 1m 7.8% 3m 7.4% 6m 6.2%  (pool, 1 down)
+  FNM:2019-021 G3   14.8%  CPR 1m 9.5% 3m 8.8% 6m 8.4%  (pool, 2 down)
+  FRE:3566 G1    7.0%  CPR 1m 6.2% 3m 11.2% 6m 9.2%  (pool, 2 down)
+  FRE:3545 G2    3.5%  CPR 1m 6.3% 3m 10.3% 6m 8.4%  (pool, 2 down)
+  FRE:3519 G7    1.4%  CPR 1m 22.8% 3m 14.4% 6m 9.5%  (pool, 2 down)
+  FRE:3519 G6    1.0%  CPR 1m 4.5% 3m 8.1% 6m 10.4%  (pool, 2 down)
+  FRE:3551 G2    0.5%  CPR 1m 0.0% 3m 18.9% 6m 10.0%  (pool, 2 down)
+  FRE:3515 G6    0.3%  CPR 1m 16.5% 3m 13.4% 6m 10.1%  (pool, 2 down)
+  FRE:3551 G3    0.2%  CPR 1m 2.7% 3m 15.8% 6m 13.6%  (pool, 2 down)
+
+$ python3 -m statedb status
+state.db at /Users/quan/Documents/aimbs/gemini/data/state.db  built 2026-10-18T19:29:02Z  schema 1
+
+files loaded (agency / delay / month / rows):
+  FNM mbs          202601   555,440  FNM_MF_202601.zip
+  FNM mbs          202602   556,883  FNM_MF_202602.zip
+  FNM mbs          202603   558,050  FNM_MF_202603.zip
+  FNM mbs          202604   559,697  FNM_MF_202604.zip
+  FNM mbs          202605   561,421  FNM_MF_202605.zip
+  FNM mbs          202606   563,278  FNM_MF_202606.zip
+  FNM mbs          202607   565,296  FNM_MF_202607.zip
+  FNM mbs          202608   567,050  FNM_MF_202608.zip
+  FNM mbs          202609   568,770  FNM_MF_202609.zip

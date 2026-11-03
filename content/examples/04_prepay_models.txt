@@ -1,0 +1,28 @@
+BP: WAL 5.14 years under my_model, 5.89 at a flat 8%
+  FNM:2025-060/2/pool:FA1564: FNM wac 6.921, age 18 -> CPR 11.7 in month 1, 5.9 by month 120
+  FNM:2025-060/2/pool:SL1181: FRE wac 6.808, age 18 -> CPR 10.6 in month 1, 5.3 by month 120
+a component: {'key': 'FNM:2021-011/1/pool:MA4260', 'kind': 'pool', 'subgroup': None, 'balance_now': 70299037.34123212, 'wac_now': 2.211, 'wam_now': 106, 'wala_now': 68, 'level': 0, 'share': 0.9941663955296254}
+D: WAL 8.80 years, unretired 0
+BA: WAL 8.38 years, unretired 0
+C: WAL 9.40 years, unretired 0
+BP: WAL 2.38 under loan_attr_model
+GNM:2024-036 A: WAL 10.35 under mf_model, 4.13 at a flat 8%
+  {'cpr': 8}                   WAL 5.89
+  {'smm': 0.006924}            WAL 5.89
+  {'psa': 150}                 WAL 5.47
+  {'cpr': [6, 7, 8, 9, 10]}    WAL 4.94
+a bare number: a speed is {'cpr'|'psa'|'smm': value or [values]}, got 8
+warning: CPR is an annual rate in percent ({'cpr': 8} is 8% CPR); values all below 1 look like a fr
+C: WAL 7.38 with hand-set speeds
+from_model keys: 68
+every pool at 8 == flat 8: True
+  C: 7.38 -> 2.67 with 2C at 30%
+  D: 6.83 -> 6.83 with 2C at 30%
+SB group None | draws on ['2', '4'] | 26 components | R draws on ['1', '2', '3', '4', '5']
+  SB: interest 23,352,883 (notional)
+  BF: interest 50,834,153 WAL 10.48
+  DF: interest 10,142,819 WAL 10.52
+K: 185 components; one key: FNM:2024-020/2>FNM:2019-021/3/pool:BM5055
+K: WAL 4.84 under my_model, 3.85 at a flat 8%
+K: WAL 3.44 with FRE:4016 G8 at 25%
+speed keys: [('2', 1.0), ('FRE:4016/8', 0.28311897962006977), ('FRE:4030/7', 0.23875328284245523), ('FNM:2022-076/5', 0.1898657737306309)]

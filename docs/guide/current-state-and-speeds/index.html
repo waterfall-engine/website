@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Current state and speeds · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="The API reports measured speeds three ways and never chooses one for you: projections always take the speed you pass.">
+<link rel="canonical" href="https://waterfallengine.com/guide/current-state-and-speeds/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="6. Current state and speeds · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="The API reports measured speeds three ways and never chooses one for you: projections always take the speed you pass.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/current-state-and-speeds/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li class="current"><a href="./">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>6. Current state and speeds</h1>
+<p>The API reports measured speeds three ways and never chooses one for you: projections always take the speed you pass.</p>
+<p>The same monthly update refreshes the collateral pools: every pool a deal lists gets its balance, factor, WAC, WAM, WALA and loan count for the month from the agencies' pool factor files, and <code>collateral().pools()</code> reports them beside the issuance figures, with the pool's disclosed attributes (loan size, credit, servicer, removals).</p>
+<p>Four more monthly files are optional (<a href="../../guide/monthly-updates/">Appendix A</a> says where each comes from). Keep them in the same updates folder and the next build reads them; without them nothing changes. <code>python3 -m statedb status</code> lists each family on hand.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Agency</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FNM_MS_YYYYMM</code></td>
+<td>Fannie Mae</td>
+<td>the pools' mix (<code>mix</code>)</td>
+</tr>
+<tr>
+<td><code>fqYYMMDD</code></td>
+<td>Freddie Mac</td>
+<td>the pools' mix (<code>mix</code>)</td>
+</tr>
+<tr>
+<td><code>monthlySFS_YYYYMM</code></td>
+<td>Ginnie Mae</td>
+<td>the pools' mix, and each ARM pool's own reset terms</td>
+</tr>
+<tr>
+<td><code>mfplmon4_YYYYMM</code></td>
+<td>Ginnie Mae</td>
+<td>multifamily pools and loans (<code>loans()</code>, <code>multifamily</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The supplemental files are read for their latest month only, so one month is enough.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it measures</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group.speeds()</code></td>
+<td>The group's own 1, 3, 6 and 12-month CPR, in percent, as of the state month</td>
+<td><code>basis</code> says how: <code>pool</code> (its own collateral), <code>tree</code> (rolled up from a re-REMIC's leaves), <code>realized</code> (its classes' paydown)</td>
+</tr>
+<tr>
+<td><code>group.speed_history()</code></td>
+<td>The same, month by month, oldest first</td>
+<td>Small groups swing on single payoffs</td>
+</tr>
+<tr>
+<td><code>group.cohort_speeds()</code></td>
+<td>Pools like the group's collateral: same agency, program, term, coupon and vintage, e.g. <code>FNCL 6 2025</code> with 9,469 pools</td>
+<td>Steadier than the group's own reading; <code>components</code> shows each cohort matched and its weight</td>
+</tr>
+<tr>
+<td><code>group.collateral_pool_speeds()</code></td>
+<td>The group's own listed pools from the pool factor files, each pool weighted by the group's slice of it: a $1 million piece of a $100 million pool moves the group as $1 million</td>
+<td>Fannie and Freddie deals that list their pools; close to group.speeds() when the files cover the pools, and steadier</td>
+</tr>
+<tr>
+<td><code>group.collateral().pool_speeds()</code></td>
+<td>Each listed pool's own 1, 3, 6 and 12-month CPR beside its share, WAC, WALA, loan size, FICO, LTV, TPO and servicer</td>
+<td>Largest share first; a re-REMIC group's leaf pools, weighted by this group's share of them</td>
+</tr>
+<tr>
+<td><code>group.collateral().speeds_by(field)</code></td>
+<td>The pools' speeds by band of an attribute: FICO, loan size, LTV, TPO, loan age, WAC, servicer, agency, program, subgroup, ...</td>
+<td>Each band pools its pools' monthly SMMs, weighted by share; default bands per field, or pass your own cut points</td>
+</tr>
+<tr>
+<td><code>deal.speeds()</code></td>
+<td><code>speeds()</code> for every group</td>
+<td></td>
+</tr>
+<tr>
+<td><code>remic.cohort(agency, product, coupon, vintage)</code></td>
+<td>One generic cohort's history</td>
+<td><code>remic.cohorts(agency)</code> lists them</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a re-REMIC group, <code>projection.speed_keys()</code> (next section) lists its leaf groups with their share and measured speeds, so you can assign a speed to each.</p>
+<p>Cohort and pool speeds need the agencies' monthly pool factor files in your state database. A speed window needs that many consecutive months of pool files, and a group holding more than one agency's pools counts a month only when every one of those agencies' files for it is loaded.</p>
+<p><strong>Speeds by attribute.</strong> Which of a group's pools pay fast, and what do they look like? <code>pool_speeds()</code> lists each listed pool's own CPRs beside its share of the group, WAC, loan age, loan size, FICO, LTV, third-party share and servicer, largest share first; a pool not in your pool factor files has no row, so the shares add to the share of the balance with a speed history, and a pool that paid off whole inside the window has dropped out: collateral_pool_speeds() counts that payoff, so it reads higher than the pooled bands in a group whose pools pay off whole. Both stop at the latest month every agency's pool file covers, as collateral_pool_speeds() does: the agencies publish on their own calendars, and a band read a month further for one agency's pools would show a change of mix as a change of speed. <code>speeds_by(field)</code> pools those speeds by band of an attribute: FICO, loan size, LTV, DTI, TPO, loan age, WAC, servicer, agency, program, subgroup, or any field of a pool's attributes. Each band pools its pools' monthly SMMs, weighted by their shares; the usual fields have default bands, and <code>bands=[700, 750]</code> sets your own cut points. For a re-REMIC group both read the leaf pools, weighted by this group's share of them. Fannie Mae 2021-011 group 2 shows the pattern of <a href="../../guide/cashflow-projections/">section 7</a>'s table: the two 2020-vintage pools of subgroup 2C, two thirds of the group, with the lower FICO and the smaller loans, pay 4% CPR against 6% for the 2016 to 2018 pools, at a higher WAC.</p>
+<div class="highlight"><pre><span></span><code><span class="n">rows</span> <span class="o">=</span> <span class="n">col</span><span class="o">.</span><span class="n">pool_speeds</span><span class="p">()</span>                 <span class="c1"># Fannie Mae 2021-011 group 2, largest share first</span>
+<span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">x</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"pool_id"</span><span class="p">,</span> <span class="s2">"share"</span><span class="p">,</span> <span class="s2">"cpr1"</span><span class="p">,</span> <span class="s2">"cpr3"</span><span class="p">,</span> <span class="s2">"cpr6"</span><span class="p">,</span> <span class="s2">"wac_now"</span><span class="p">,</span> <span class="s2">"wala_now"</span><span class="p">,</span> <span class="s2">"fico"</span><span class="p">,</span> <span class="s2">"avg_loan_amount"</span><span class="p">,</span> <span class="s2">"tpo_pct"</span><span class="p">)}</span>
+<span class="c1"># {'pool_id': 'FM4719', 'share': 0.553, 'cpr1': 3.2, 'cpr3': 2.4, 'cpr6': 3.7, 'wac_now': 3.88, 'wala_now': 75, 'fico': 733.0, 'avg_loan_amount': 188102.43, 'tpo_pct': 46.05}</span>
+<span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"history"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>                   <span class="c1"># {'as_of': '202609', 'smm': 0.0027, 'cpr1': 3.2}: the pool's monthly SMMs behind the windows</span>
+<span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">col</span><span class="o">.</span><span class="n">speeds_by</span><span class="p">(</span><span class="s2">"fico"</span><span class="p">):</span>          <span class="c1"># or "avg_loan_amount", "ltv", "tpo_pct", "wala_now", "servicer", "subgroup", ...</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="s2">"band"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"n_pools"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"share"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"cpr3"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"cpr6"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"fico"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"avg_loan_amount"</span><span class="p">])</span>
+<span class="c1"># 720-760  6  0.6603  3.97  4.65  733.11  188536.82</span>
+<span class="c1"># 760+    19  0.3397  6.18  6.04  761.05  281077.69</span>
+</code></pre></div>
+
+<p>The same on the command line, <code>python3 -m remic speeds FNM:2021-011 --by fico</code> (without <code>--by</code>, each pool):</p>
+<div class="highlight"><pre><span></span><code>Fannie Mae 2021-011 Group 2 (loans)
+  own     CPR 1m 5.2167 3m 5.1862 6m 5.4447 12m None (pool, as of 202609)
+  pools   CPR 1m 5.2 3m 6.0 6m 5.9 12m -  (25 of 25 listed pools on file, as of 202609)
+  cohort  CPR 1m 6.1 3m 6.6 6m 6.4 12m -  blend of FNCL 3 2020, FNCL 3 2018, FNCL 3 2017, FGLMC 3 2018 and 3 more (20,319 pools, as of 202610)
+  ...
+  by fico (202609)
+    band               pools  share  CPR1  CPR3  CPR6 CPR12    WAC WALA FICO  avg loan  LTV
+    720-760                6  66.0%   4.9   4.0   4.6     -   3.88   75  733   188,537   76
+    760+                  19  34.0%   5.3   6.2   6.0     -   3.68  112  761   281,078   75
+
+  pools (202609)  largest 12 of 25
+    pool      share  CPR1  CPR3  CPR6 CPR12    WAC WALA   loans  avg loan  LTV FICO  TPO  servicer
+    FM4719    55.3%   3.2   2.4   3.7     -   3.88   75   3,944   188,102   76  733   46  SCR
+    BM5024    11.3%   6.4   7.2   6.5     -   3.80  105  20,489   277,167   75  761   53  SCR
+    AL9859    11.1%   5.3   5.9   5.9     -   3.57  118  73,753   284,863   75  761   50  SCR
+    FM5231    10.4%  13.7  12.1   9.4     -   3.86   75   3,135   188,158   79  733   31  SCR
+    ZS4697     7.1%   4.6   5.5   5.8     -   3.58  117  13,779   273,173   74  760   40  SCR - Mirror
+    ...
+</code></pre></div>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/deals-groups-and-classes/"><span>Previous</span>5. Deals, groups and classes</a><a class="next" href="../../guide/cashflow-projections/"><span>Next</span>7. Cashflow projections</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

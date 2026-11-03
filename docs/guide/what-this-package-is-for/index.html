@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. What this package is for · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="An agency CMO is hard to analyze from the outside.">
+<link rel="canonical" href="https://waterfallengine.com/guide/what-this-package-is-for/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="1. What this package is for · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="An agency CMO is hard to analyze from the outside.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/what-this-package-is-for/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li class="current"><a href="./">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>1. What this package is for</h1>
+<p>An agency CMO is hard to analyze from the outside. The rules that pay each class sit in a long prospectus supplement, and the current balances come from monthly factor files. The <code>remic</code> package turns both into Python objects you can query and run.</p>
+<p>It covers the REMIC deals of Fannie Mae, Freddie Mac and Ginnie Mae, including re-REMICs. With it you can:</p>
+<ul>
+<li><strong>Look up any class by CUSIP</strong> and see its deal, group, coupon terms and current balance.</li>
+<li><strong>Read how a deal pays.</strong> Each group's payment rules come as a structure and in plain English, and re-REMIC holdings show as a tree down to the underlying classes.</li>
+<li><strong>Project cashflows</strong> for any class under your own prepayment speeds and index paths, dated to the deal's payment schedule.</li>
+<li><strong>Run your model on the loans.</strong> Where the agencies publish loan-level files, a pool is projected as its rep lines: its loans grouped by rate, credit, loan size, age and remaining term, so a prepayment model that reads those attributes runs on them directly, at a fraction of the cost of running every loan.</li>
+<li><strong>Run hundreds of scenarios.</strong> Monte Carlo with your own rate paths and your own model in one call: <code>cashflows(..., paths=remic.Paths(...))</code> takes paths of any kind under any names, calls your model once per pool for all of them, and runs every path of a group together, fixed-rate and ARM pools alike, for all three agencies, compiled in C, at well under a millisecond to about three milliseconds per path for a group of hundreds of pools, each path identical to a one-path call (<a href="../../guide/performance/">section 15</a>).</li>
+<li><strong>Price a class</strong>: yield from price or price from yield, discount margins, durations and yield tables.</li>
+<li><strong>Check the model</strong> against each deal's published weighted average life tables, group by group.</li>
+</ul>
+<p>Everything runs on your machine from local databases. A monthly update refreshes current balances and factors (<a href="../../guide/monthly-updates/">Appendix A</a>).</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/"><span>Previous</span>Contents</a><a class="next" href="../../guide/installation/"><span>Next</span>2. Installation</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

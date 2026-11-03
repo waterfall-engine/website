@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Price and yield on a class&#x27;s cashflows: price from yield, yield from price, discount margin, a yield table across speeds, and effective duration · Examples · Waterfall Engine</title>
+<meta name="description" content="Guide section 10 (Price and yield).">
+<link rel="canonical" href="https://waterfallengine.com/examples/price-yield/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="6. Price and yield on a class&#x27;s cashflows: price from yield, yield from price, discount margin, a yield table across speeds, and effective duration · Examples · Waterfall Engine">
+<meta property="og:description" content="Guide section 10 (Price and yield).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/examples/price-yield/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page example-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">Examples</a></p>
+    <ol class="toc">
+<li><a href="../../examples/lookup/">1. Lookup</a>
+</li>
+<li><a href="../../examples/collateral/">2. Collateral</a>
+</li>
+<li><a href="../../examples/cashflows/">3. Cashflows</a>
+</li>
+<li><a href="../../examples/prepay-models/">4. Prepayment models</a>
+</li>
+<li><a href="../../examples/indices/">5. Indices</a>
+</li>
+<li class="current"><a href="./">6. Price and yield</a>
+</li>
+<li><a href="../../examples/scenarios/">7. Scenarios</a>
+</li>
+<li><a href="../../examples/structure/">8. Structure</a>
+</li>
+<li><a href="../../examples/the-command-line/">The command line</a>
+</li>
+<li><a href="../../examples/a-deal-page-app/">A deal page app</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">Examples</a></p>
+    <h1>6. Price and yield on a class&#x27;s cashflows: price from yield, yield from price, discount margin, a yield table across speeds, and effective duration</h1>
+<p>Guide section <a href="../../guide/price-and-yield/">10 (Price and yield)</a>. Figures in the comments are as of state month 202609.</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span>python3<span class="w"> </span>examples/06_price_yield.py
+</code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="n">S</span> <span class="o">=</span> <span class="s2">"2026-11-02"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">py</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="s2">34</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">py</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                           <span class="k">if</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"price"</span><span class="p">,</span> <span class="s2">"yield"</span><span class="p">,</span> <span class="s2">"dm"</span><span class="p">,</span> <span class="s2">"wal"</span><span class="p">,</span> <span class="s2">"modified_duration"</span><span class="p">,</span> <span class="s2">"convexity"</span><span class="p">,</span> <span class="s2">"accrued_interest"</span><span class="p">,</span> <span class="s2">"dirty_price"</span><span class="p">)})</span>
+
+<span class="c1"># -- on one class's cashflows: the answer is tied to that settlement date and scenario</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136BWZ66"</span><span class="p">)</span>                                 <span class="c1"># Fannie Mae 2025-060 BP, a 5% PAC</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">S</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+<span class="n">show</span><span class="p">(</span><span class="s2">"price 100.5 -&gt; yield"</span><span class="p">,</span> <span class="n">cf</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mf">100.5</span><span class="p">))</span>
+<span class="n">show</span><span class="p">(</span><span class="s2">"yield 5.0 -&gt; price"</span><span class="p">,</span> <span class="n">cf</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">yld</span><span class="o">=</span><span class="mf">5.0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"full output keys:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mf">100.5</span><span class="p">)))</span>
+
+<span class="c1"># -- a floater: discount margin in basis points</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136B5K95"</span><span class="p">)</span>                                 <span class="c1"># Fannie Mae 2019-053 FA</span>
+<span class="n">cff</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">S</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">})</span>
+<span class="n">show</span><span class="p">(</span><span class="s2">"FA dm 45 -&gt; price"</span><span class="p">,</span> <span class="n">cff</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">dm</span><span class="o">=</span><span class="mi">45</span><span class="p">))</span>
+<span class="n">show</span><span class="p">(</span><span class="s2">"FA price 99.5 -&gt; dm"</span><span class="p">,</span> <span class="n">cff</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mf">99.5</span><span class="p">))</span>
+
+<span class="c1"># -- several speeds at once</span>
+<span class="n">runs</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">S</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="n">s</span><span class="p">})</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">25</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">remic</span><span class="o">.</span><span class="n">yield_table</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">price</span><span class="o">=</span><span class="mf">100.5</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  "</span><span class="p">,</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+
+<span class="c1"># -- effective duration: your own view of speed against rates, one scenario each way</span>
+<span class="n">cf_down</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">S</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">12</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.40</span><span class="p">})</span>   <span class="c1"># rates 25 bp lower, faster</span>
+<span class="n">cf_up</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">S</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">6</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.90</span><span class="p">})</span>      <span class="c1"># rates 25 bp higher, slower</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"effective duration:"</span><span class="p">,</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span><span class="p">)</span>
+                              <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">remic</span><span class="o">.</span><span class="n">effective_duration</span><span class="p">(</span><span class="n">cf_down</span><span class="p">,</span> <span class="n">cf_up</span><span class="p">,</span> <span class="n">yld</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">shift_bp</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+
+<span class="c1"># -- the same on the command line:</span>
+<span class="c1">#   python3 -m remic price_yield 3136BWZ66 --settle 2026-11-02 --cpr 8 --price 100.5</span>
+<span class="c1">#   python3 -m remic yield_table 3136BWZ66 --settle 2026-11-02 --cpr 4,8,15,25 --price 100.5</span>
+</code></pre></div><h2>What it prints</h2><div class="output"><div class="highlight"><pre><span></span><code>price 100.5 -&gt; yield               {'price': 100.5, 'accrued_interest': 0.0139, 'dirty_price': 100.5139, 'yield': 4.8749, 'wal': 5.8872, 'modified_duration': 4.7408, 'convexity': 37.816}
+yield 5.0 -&gt; price                 {'price': 99.9066, 'accrued_interest': 0.0139, 'dirty_price': 99.9205, 'yield': 5.0, 'wal': 5.8872, 'modified_duration': 4.7217, 'convexity': 37.5639}
+full output keys: ['accrued_interest', 'class', 'convexity', 'dirty_price', 'face', 'first_payment', 'last_payment', 'macaulay_duration', 'modified_duration', 'n_payments', 'notional', 'price', 'settle', 'wal', 'yield', 'yield_monthly']
+FA dm 45 -&gt; price                  {'price': 100.0208, 'accrued_interest': 0.0116, 'dirty_price': 100.0324, 'yield': 4.1352, 'wal': 5.5593, 'modified_duration': 4.6463, 'convexity': 36.7042, 'dm': 45}
+FA price 99.5 -&gt; dm                {'price': 99.5, 'accrued_interest': 0.0116, 'dirty_price': 99.5116, 'yield': 4.2477, 'wal': 5.5593, 'modified_duration': 4.6293, 'convexity': 36.4791, 'dm': 56.0621}
+   {'speed': 'cpr 4', 'price': 100.5, 'yield': 4.928, 'wal': 9.214, 'modified_duration': 6.764, 'dm': None, 'first_payment': '2026-12-28', 'last_payment': '2047-02-25'}
+   {'speed': 'cpr 8', 'price': 100.5, 'yield': 4.875, 'wal': 5.887, 'modified_duration': 4.741, 'dm': None, 'first_payment': '2026-12-28', 'last_payment': '2041-06-25'}
+   {'speed': 'cpr 15', 'price': 100.5, 'yield': 4.803, 'wal': 3.918, 'modified_duration': 3.37, 'dm': None, 'first_payment': '2026-12-28', 'last_payment': '2036-12-26'}
+   {'speed': 'cpr 25', 'price': 100.5, 'yield': 4.65, 'wal': 2.301, 'modified_duration': 2.093, 'dm': None, 'first_payment': '2026-12-28', 'last_payment': '2032-11-26'}
+effective duration: {'class': 'BP', 'yield': 5.0, 'shift_bp': 25, 'price_down': 100.7786, 'price_up': 98.5848, 'price_base': 99.6817, 'effective_duration': 4.4017, 'effective_convexity': 0.0}
+</code></pre></div></div>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../examples/indices/"><span>Previous</span>5. Indices</a><a class="next" href="../../examples/scenarios/"><span>Next</span>7. Scenarios</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

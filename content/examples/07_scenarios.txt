@@ -1,0 +1,9 @@
+BP WAL: flat 8% 5.89 | group 2 at 200 PSA 4.3 | model 3.02
+BP WAL by CPR: [9.21, 5.89, 3.92, 2.3]
+path: SOFR30A 3.67 -> 2.26  SB interest 5,044,279  BP WAL 2.95  index_used: ['SOFR30A']
+path: SOFR30A 3.48 -> 3.40  SB interest 4,911,967  BP WAL 2.77  index_used: ['SOFR30A']
+4 paths in one call; SB interest: ['5,044,279', '4,911,967', '4,796,810', '5,493,701'] | same as the loop: True
+FNM:2021-011 C: 300 paths in one call (batch), ARM indices []  WAL min 11.83 mean 12.05 max 12.06  yield at 99.5, path 0: 1.041  paths 0, 150, 299 as one-path calls: True
+FRE:5217 C: 300 paths in one call (batch), ARM indices []  WAL min 3.73 mean 4.89 max 5.02  yield at 99.5, path 0: 6.098  paths 0, 150, 299 as one-path calls: True
+FRE:5155 F: 300 paths in one call (batch), ARM indices ['CMT_1Y', 'CMT_3Y', 'CMT_5Y', 'TERM_SOFR_12M', 'TERM_SOFR_6M']  WAL min 6.66 mean 7.08 max 7.26  yield at 99.5, path 0: 3.811  paths 0, 150, 299 as one-path calls: True
+per_path model: batch | path 7 WAL 12.06

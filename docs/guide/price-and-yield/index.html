@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. Price and yield · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="Price and yield are computed on a class&#x27;s cashflows, so each answer is tied to their settlement date and scenario, and nothing is passed twice.">
+<link rel="canonical" href="https://waterfallengine.com/guide/price-and-yield/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="10. Price and yield · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="Price and yield are computed on a class&#x27;s cashflows, so each answer is tied to their settlement date and scenario, and nothing is passed twice.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/price-and-yield/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li class="current"><a href="./">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>10. Price and yield</h1>
+<p>Price and yield are computed on a class's cashflows, so each answer is tied to their settlement date and scenario, and nothing is passed twice.</p>
+<div class="highlight"><pre><span></span><code><span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mf">100.5</span><span class="p">)</span>   <span class="c1"># price -&gt; yield</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">yld</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>       <span class="c1"># yield -&gt; price</span>
+
+<span class="n">f</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136B5K95"</span><span class="p">)</span>                          <span class="c1"># Fannie Mae 2019-053 FA, a floater</span>
+<span class="n">f</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">})</span><span class="o">.</span><span class="n">price_yield</span><span class="p">(</span><span class="n">dm</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>   <span class="c1"># discount margin in bp -&gt; price</span>
+
+<span class="c1"># several speeds at once</span>
+<span class="n">runs</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="n">s</span><span class="p">})</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">25</span><span class="p">)]</span>
+<span class="n">remic</span><span class="o">.</span><span class="n">yield_table</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">price</span><span class="o">=</span><span class="mf">100.5</span><span class="p">)</span>                  <span class="c1"># yield, WAL, duration at each speed</span>
+
+<span class="c1"># effective duration: your own view of speed against rates, one scenario each way</span>
+<span class="n">cf_down</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">12</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.40</span><span class="p">})</span>   <span class="c1"># rates 25 bp lower, faster</span>
+<span class="n">cf_up</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">6</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.90</span><span class="p">})</span>      <span class="c1"># rates 25 bp higher, slower</span>
+<span class="n">remic</span><span class="o">.</span><span class="n">effective_duration</span><span class="p">(</span><span class="n">cf_down</span><span class="p">,</span> <span class="n">cf_up</span><span class="p">,</span> <span class="n">yld</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">shift_bp</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Conventions.</strong> These follow agency MBS street practice.</p>
+<ul>
+<li><strong>Price</strong> is clean, per 100 of the balance you own at settlement (a notional class's notional). Dirty price is clean plus accrued interest.</li>
+<li><strong>Cash</strong> to the holder is interest paid in cash plus principal. An accrual class's accretion is not cash.</li>
+<li><strong>Discounting</strong> is from each actual payment date, delay included, back to settlement, over 30/360 months at the monthly compounded yield.</li>
+<li><strong>Quoted yield</strong> is the bond-equivalent yield, semi-annual, as Bloomberg's YT shows it: BEY = 2 x ((1 + m)^6 - 1), where m is the monthly yield. The monthly yield is returned beside it.</li>
+<li><strong>Discount margin</strong> discounts each cashflow at the run's index value for its period plus the margin.</li>
+<li><strong>Durations and convexity</strong> hold the cashflows fixed. Effective duration needs your own view of speed against rates: run the class under a lower-rate and a higher-rate scenario and pass both to <code>effective_duration</code>.</li>
+</ul>
+<p><strong>Output.</strong> <code>class</code>, <code>settle</code>, <code>face</code>, <code>notional</code>, <code>price</code>, <code>accrued_interest</code>, <code>dirty_price</code>, <code>yield</code>, <code>yield_monthly</code>, <code>wal</code>, <code>first_payment</code>, <code>last_payment</code>, <code>n_payments</code>, <code>modified_duration</code>, <code>macaulay_duration</code>, <code>convexity</code>, and for floaters <code>dm</code> and <code>index_at_settle</code>.</p>
+<p>These price/yield conventions are our reading of market practice. Send corrections and we will update them.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/floating-rate-classes-and-indices/"><span>Previous</span>9. Floating-rate classes and indices</a><a class="next" href="../../guide/re-remic-trees/"><span>Next</span>11. Re-REMIC trees</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

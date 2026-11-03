@@ -1,0 +1,18 @@
+FNM:2025-060 | Fannie Mae 2025-060 | class BP | group 2
+cusip() says: CUSIP 999999999 is not in the deal database
+FNM:2025-060 | class BP | group 2 | unknown -> None
+Fannie Mae 2025-060 | closed 2025-07-31 | original balance 1,112,954,369 | re-REMIC: True
+9 groups, 60 classes | state month 202609 | current balance 890,673,827.09
+group 2: 13 classes, original balance 133,930,135, collateral 'loans' 133,930,135
+  classes: ['BC', 'BM', 'BP', 'BU', 'BV', 'BZ', 'FB', 'SB', 'VP', 'VZ', 'AV', 'BA', 'ZA']
+BP 3136BWZ66 | coupon 5.0 | PAC FIX | original 17,252,000 | final 2053-11
+  latest factor row: {'pay_month': '202609', 'factor': 0.91246234, 'current_balance': 15741800.29}
+  history months on file: 9
+  AT: kind exchange, group Group(FNM:2025-060 G1), draws on groups ['1'], exchanged from [{'combination': 1, 'role': 'component', 'class': 'A', 'balance': 24559000.0}]
+  FRE:5690 SB: kind exchange, group None, draws on groups ['2', '4']
+deal summary keys: ['agency', 'closing_date', 'coverage', 'current_balance', 'deal_id', 'deal_type', 'groups', 'is_reremic', 'name', 'original_balance'] ...
+3136BWZ66   Fannie Mae 2025-060 class BP   regular   group 2   PAC/FIX   coupon 5.0
+issued 17,252,000   final 2053-11   deal closed 2025-07-31, 1,112,954,369 original
+as of 202609 (pays 202609): factor 0.91246234   current 15,741,800   rate 5.0   maturity 205311
+last month: principal 91,466   interest 65,972
+factor history: 202601:0.970373  202602:0.963964  202603:0.957145  202604:0.949920  202605 ...

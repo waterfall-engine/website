@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appendix A. Monthly updates · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="The state database is built from agency files you download yourself each month.">
+<link rel="canonical" href="https://waterfallengine.com/guide/monthly-updates/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="Appendix A. Monthly updates · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="The state database is built from agency files you download yourself each month.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/monthly-updates/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li class="current"><a href="./">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>Appendix A. Monthly updates</h1>
+<p>The state database is built from agency files you download yourself each month. Put them, as downloaded, in the <code>updates</code> folder under your <code>REMIC_HOME</code>, then run <code>python3 -m statedb build</code>. Zipped files are fine. Don't rename them: the build recognises each file by its name. A build reads only files it has not seen before, so you can run it after each download. A Python session that is already running keeps the old month until you call <code>remic.clear_caches()</code> or start it again.</p>
+<p><strong>How many months to keep.</strong> The most recent month is all you need for current balances, factors, pools and cashflows. Older months are used only for historical speeds: the measured group, pool and cohort speeds in <a href="../../guide/current-state-and-speeds/">section 6</a>. If you don't use those, download just the latest month of each file. Speeds need consecutive months of every file family:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Speed window</th>
+<th>Consecutive months needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1-month CPR</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3-month CPR</td>
+<td>4</td>
+</tr>
+<tr>
+<td>6-month CPR</td>
+<td>7</td>
+</tr>
+<tr>
+<td>12-month CPR</td>
+<td>13</td>
+</tr>
+</tbody>
+</table></div>
+<p>For historical speeds, start with the last 13 months of each required file, then add each new month as it comes out. A missing month stops every window that spans it, and the API leaves those speeds empty rather than guessing. Without the history, every speed is empty, and projections still run on the speeds you pass. The supplemental and multifamily files are read for the latest month only, so older ones can be deleted.</p>
+<p><strong>When the files come out.</strong> Fannie Mae and Freddie Mac publish on the 4th business day. Ginnie Mae publishes its pool files on the 6th business day and its class factors in the middle of the month, so a Ginnie month is complete only after about the 18th:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4th business day, 4:30 pm ET</td>
+<td>Fannie Mae and Freddie Mac class factors and pool files</td>
+</tr>
+<tr>
+<td>6th business day</td>
+<td>Ginnie Mae pool files</td>
+</tr>
+<tr>
+<td>8th business day</td>
+<td>Freddie Mac strip and giant factors for Ginnie Mae collateral (<code>SFYYMM09</code>)</td>
+</tr>
+<tr>
+<td>1 business day before the 16th</td>
+<td>Ginnie Mae <code>remic1</code></td>
+</tr>
+<tr>
+<td>2 business days before the 20th</td>
+<td>Ginnie Mae <code>remic2</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>No files come out on Federal Reserve holidays; the release moves to the next business day.</p>
+<p><strong>Ginnie Mae.</strong> From <a href="https://bulk.ginniemae.gov/">Ginnie Mae's Disclosure Data Download</a>. Downloads need a Disclosure Data Download account (<a href="https://www.ginniemae.gov/disclosure/download-login">sign-in</a>). A Ginnie file's label is the month before it pays: the 202608 files describe the September distribution.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+<th>Needed for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>remic1_YYYYMM</code></td>
+<td>REMIC class factors for deals backed by Ginnie I, paying on the 16th to 19th</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>remic2_YYYYMM</code></td>
+<td>REMIC class factors for deals backed by Ginnie II, paying on the 20th or later</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>monthlySFPS_YYYYMM</code></td>
+<td>Single-family pool statistics</td>
+<td>Pools, pool and cohort speeds</td>
+</tr>
+<tr>
+<td><code>monthlySFS_YYYYMM</code></td>
+<td>Single-family pool supplemental: each pool's mix, and ARM pools' reset terms</td>
+<td>Optional, latest month only</td>
+</tr>
+<tr>
+<td><code>mfplmon4_YYYYMM</code></td>
+<td>Multifamily pools and loans</td>
+<td>Optional, latest month only</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Fannie Mae.</strong> From <a href="https://mbsdisclosure.fanniemae.com/PoolTalk2/index.html">PoolTalk</a>, which needs a free registration. Fannie keeps its monthly files from June 2019 on (<a href="https://capitalmarkets.fanniemae.com/sites/capmrkt/files/2023-03/single-family-mbs-disclosures-faqs.pdf">FAQ</a>, Q15).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+<th>Needed for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FNM_REMIC_YYYYMM_DD</code></td>
+<td>REMIC class factors; <code>DD</code> is the release day</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>FNM_MF_YYYYMM</code></td>
+<td>MBS pool factors</td>
+<td>Pools, pool and cohort speeds</td>
+</tr>
+<tr>
+<td><code>FNM_MS_YYYYMM</code></td>
+<td>Pool supplemental: each pool's mix</td>
+<td>Optional, latest month only</td>
+</tr>
+<tr>
+<td><code>FNM_MLLD_YYYYMM</code></td>
+<td>Loan-level file: every loan in MBS issued since 2013</td>
+<td>Optional, latest month only: the loans behind your deals' pools (<code>statedb loans</code>)</td>
+</tr>
+<tr>
+<td><code>fuYYMMDD</code></td>
+<td>Freddie Mac's loan-level file: every loan in PCs issued since December 2005, the same layout</td>
+<td>Optional, latest month only, as FNM_MLLD (statedb loans)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Freddie Mac.</strong> From <a href="https://capitalmarkets.freddiemac.com/mbs/security-lookup/off-platform">Freddie Mac's disclosure files</a>. The day in each name (<code>05</code>, <code>09</code>) is part of the name Freddie gives the file (<a href="https://capitalmarkets.freddiemac.com/mbs/docs/FRE_Disclosure_File_Single_Security_Dispositions_External.pdf">file directory</a>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+<th>Needed for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GTYYMM05</code></td>
+<td>REMIC class factors</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>wjYYMM05</code></td>
+<td>55-day REMIC class factors</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>FTYYMM05</code></td>
+<td>75-day REMIC class factors</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>MDYYMM05</code></td>
+<td>Multifamily REMIC class factors</td>
+<td>Required for multifamily deals</td>
+</tr>
+<tr>
+<td><code>SFYYMM05</code>, <code>SFYYMM09</code></td>
+<td>Factors for the older REMIC series (176 to 486) and for strips: Gold and 75-day strips (<code>05</code>), Ginnie strips and giants (<code>09</code>)</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>fdYYMM05</code></td>
+<td>Pool factors</td>
+<td>Pools, pool and cohort speeds</td>
+</tr>
+<tr>
+<td><code>fqYYMM05</code></td>
+<td>Pool supplemental: each pool's mix</td>
+<td>Optional, latest month only</td>
+</tr>
+<tr>
+<td><code>wlYYMM05</code></td>
+<td>55-day component factors</td>
+<td>Not read yet; keep it with <code>wj</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pool files before April 2026 leave out ARM, modified and reinstated pools, which Freddie published separately until then (<a href="https://capitalmarkets.freddiemac.com/mbs/docs/disclosure_guide.pdf">disclosure guide</a>).</p>
+<p><strong>Published rates.</strong> Rates and indices (SOFR, Treasury yields, COFI, mortgage rates) are not in the agency files. <code>python3 -m statedb rates update</code>, or <code>remic.update_index_data()</code>, downloads what is new from the New York Fed, the Treasury and Freddie Mac (<a href="../../guide/floating-rate-classes-and-indices/">section 9</a>), one request at a time. It needs no files in <code>updates</code>, and it writes its own <code>rates.db</code>, so it can run on any day. Prime and Optimal Blue's indices come through FRED's API, which needs a free key from the St. Louis Fed in the environment variable <code>FRED_API_KEY</code>; without one they are skipped.</p>
+<p><strong>Loan-level files.</strong> Fannie Mae's monthly loan-level file, <code>FNM_MLLD_YYYYMM</code> from PoolTalk (business day 4), lists every loan in MBS issued since January 2013 with its balance, rates, age, remaining term, LTV, DTI, FICO, purpose, occupancy, property type, channel, state, servicer and delinquency: about 15 million loans and 5 GB a month. Put it in <code>updates</code> like the other files and run <code>python3 -m statedb loans build</code>: it keeps only the loans behind the pools your deals hold (about 4 million, one month, 84 seconds on the MacBook Air of the timings above) in <code>loans.db</code> in your <code>REMIC_HOME</code>, a separate file replaced each month. A Mega or Super has no loan rows of its own; its loans sit under the pools it holds. <code>python3 -m statedb loans status</code> and <code>python3 -m statedb loans show POOL</code> report what is on file. Freddie Mac's monthly loan-level file, fuYYMMDD, from its data-files site (you sign in there; business day 4), has the same layout for every loan in PCs issued since December 2005: about 13 million loans, 0.5 GB zipped and 4.6 GB unzipped. Put it in updates beside Fannie Mae's: loans build loads each agency's newest file (--agency FNM or FRE for one), and a build of one leaves the other's loans in place. Freddie Mac's October 2026 file gave 1.5 million loans behind 52,063 held pools in 47 seconds, every pool's loan count and balance matching its pool file. Freddie Mac's Supers and Giants (SD, G0 and the like) have no loan rows of their own, as Fannie Mae's Megas and Supers have none. Ginnie Mae's loan-level file is not read yet.</p>
+<p><strong>Checking what you have.</strong> <code>python3 -m statedb status</code> lists each file family on hand, the latest month of each, and any family that is behind the others.</p>
+<p><strong>Using an AI agent for the downloads.</strong> An AI coding agent can do the monthly routine for you: work out which months are missing, fetch them, put them in <code>updates</code> and run the build. Give it the rules up front. A prompt like this one works as a starting point; change the folder and months to suit:</p>
+<div class="highlight"><pre><span></span><code>Each month, bring my REMIC_HOME/updates folder up to date with the agency files
+listed in Appendix A of the REMIC API User's Guide (required files, plus the optional
+supplemental files). REMIC_HOME is ~/remic_home.
+
+1. Run `python3 -m statedb status` and list which files are missing for the last
+   13 months, per agency. Show me the list before downloading anything.
+2. Download only from the agencies' own sites named in Appendix A. Fetch one file at
+   a time, pause a few seconds between files, and stop if a site returns an error or
+   asks you to slow down. Never download in parallel or in bulk loops.
+3. Where a site needs me to sign in, stop and let me sign in in my own browser.
+   Never ask me for a password, and never store one.
+4. If a site blocks automated access, stop and tell me which files to download by
+   hand. Do not try to get around the block.
+5. Keep each file exactly as downloaded (name and zip). Do not rename, edit or unzip.
+6. When the files are in place, run `python3 -m statedb build`, then
+   `python3 -m statedb status`, and report what was added and anything still missing.
+</code></pre></div>
+
+<p>A few things to keep in mind:</p>
+<ul>
+<li><strong>Each agency's terms apply to you.</strong> You are responsible for following each agency's terms of use, whoever or whatever does the downloading. Read them before you automate anything: some sites limit or forbid automated access, and bulk or feed access may need a separate agreement (Freddie Mac's <a href="https://capitalmarkets.freddiemac.com/mbs/info-requests/data-subscriptions">data subscriptions</a>, for example).</li>
+<li><strong>Your account stays yours.</strong> Sign in yourself. Don't give an agent your password, and don't let it sign in or create accounts for you.</li>
+<li><strong>Go slowly.</strong> One file at a time, with pauses, is how a person would download them, and it keeps you within the sites' limits. Stop on errors rather than retrying in a loop.</li>
+<li><strong>The files are for your own use.</strong> This guide does not give you any right to the agencies' data or to redistribute it. Check the agencies' terms before sharing files or anything derived from them.</li>
+<li><strong>Check the result.</strong> An agent can make mistakes. Read its report and the <code>statedb status</code> output before relying on a month's numbers.</li>
+</ul>
+<p>We don't run, endorse or support automated access to the agencies' sites. Using an agent for it is your choice and your responsibility.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/approximations-and-scope/"><span>Previous</span>16. Approximations and scope</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

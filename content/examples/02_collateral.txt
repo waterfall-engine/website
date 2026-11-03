@@ -1,0 +1,96 @@
+Fannie Mae 2021-011 Group 2 collateral: loans (UMBS 30-year 3%)   78,181,931.36 at issuance (2021-02-26)
+  at issuance   WAC 3.776%  WAM 325 months  WALA 29 months  original term 360   [the prospectus's assumed characteristics]
+  types         agency FNM 89%, FRE 11%; program UMBS 100%; term 30 100%; fixed 100%; loans conventional 100%   [pools, 100% of the balance on file]
+  subgroup 2A         20,197,755.03  WAC 3.816%  WAM 315  WALA 38
+  subgroup 2B         23,728,916.71  WAC 3.589%  WAM 301  WALA 51
+  subgroup 2C         34,255,259.62  WAC 3.881%  WAM 347  WALA 8
+  current (202609)  balance 33,053,318.66  factor 0.4228  WAC 3.808%  WAM 260  WALA 88   [25 of 25 listed pools on file, 100% of the listed balance]
+  loans (202610)  649,879 loans in 25 pools  avg loan 219,972  LTV 76  DTI 36  FICO 743  TPO 45%  buyouts 0.01%/month   [pools, 100% of the balance on file]
+                  servicers SCR 88%; SCR - Mirror 11%; Multiple 1%
+  mix (202610)    purchase 48%, rate/term refi 27%, cash-out refi 25%; owner-occupied 89%, investor 7.1%, second home 3.8%; single-family 63%, PUD 28%, condo 8.1%
+                  first-time buyers 22%; retail 55%, correspondent 36%, broker 8.6%; with MI 13%; 30 or more days delinquent 1.3%; 2-4 units 1.7%
+                  CA 10%, TX 10%, FL 8.0%; originated 2020 63%, 2016 19%, 2017 12%   [pools, 100% of the balance on file]
+  25 listed pool(s): first 12
+    pool     cusip               balance     WAC     PT  WAM WALA  issued        loans  avg loan  LTV FICO
+    BM5024   3140J9SN2     14,955,308.03   3.817   3.00  315   38  2018-11      20,489   277,167   75  761
+    MA3143   31418CP57         73,997.93   3.780   3.00  311   42  2017-08         432   268,044   76  764
+    MA3147   31418CP99        122,701.73   3.781   3.00  311   42  2017-09         757   287,810   75  763
+    ZM5257   3131XYZW2        405,220.85   3.780   3.00  311   38  2018-10          77   289,506   84  761
+    ZM6901   3131Y1U24         93,169.62   4.048   3.00  318   35  2018-10          25   260,520   77  741
+    ZS4734   3132A5HK4        104,145.33   3.746   3.00  309   42  2018-09         366   295,066   75  768
+    ZS4746   3132A5HX6        135,484.43   3.795   3.00  314   40  2018-09       1,623   297,376   75  765
+    ZS4754   3132A5H73        447,975.99   3.881   3.00  316   38  2018-09         927   316,145   75  761
+    ZT2101   3132AEKN5      3,238,758.12   3.807   3.00  314   39  2019-06      10,518   294,523   76  763
+    ZS4758   3132A5JB2        612,178.04   3.816   3.00  315   38  2018-09-01      727   303,886   73  764
+    AL9859   3138ER5V8     13,675,638.26   3.581   3.00  301   51  2017-02      73,753   284,863   75  761
+    AS7800   3138WHU26         22,544.31   3.746   3.00  297   55  2016-07       3,408   289,797   76  760
+kind loans | program UMBS 30-year 3% | at issuance WAC 3.776 WAM 325 WALA 29
+now: {'as_of': '202609', 'balance': 33053318.66, 'factor': 0.4227744014505654, 'wac': 3.808, 'wam': 260, 'wala': 88, 'n_pools': 25, 'n_listed': 25, 'coverage': 1.0, 'loans_in_pools': 650029, 'basis': 'pools'}
+agency FNM+FRE | types: {'agency': {'FNM': 0.8923, 'FRE': 0.1077}, 'program': {'UMBS': 1.0}, 'term': {'30': 1.0}, 'rate_type': {'fixed': 1.0}, 'loan_type': {'conventional': 1.0}}
+GNM:2024-003 G6: Ginnie Mae II 30-year 6% | {'issue_type': {'multiple issuer': 1.0}, 'loan_type': {'FHA': 0.7332, 'VA': 0.2563, 'RD': 0.0094, 'Section 184': 0.0011}}
+loans: {'loan_count': 649879, 'avg_loan_amount': 219972, 'ltv': 75.93, 'cltv': 76.05, 'dti': 35.64, 'fico': 743, 'tpo_pct': 44.87, 'invol_pct': 0.011, 'coverage': 1.0, 'as_of': '202610'}
+servicers: {'SCR': 0.885, 'SCR - Mirror': 0.1077, 'Multiple': 0.0073}
+mix: {'purpose': {'P': 47.65, 'N': 27.0, 'C': 25.34}, 'occupancy': {'P': 89.16, 'I': 7.06, 'S': 3.78}, 'first_time_buyer': {'N': 77.58, 'Y': 22.42, '9': 0.0}, 'mi': {'NoMI': 87.27, 'WithMI': 12.73}} | coverage 1.0
+delinquent 30+ days: 1.3 % | top states: {'CA': 10.11, 'TX': 10.03, 'FL': 8.04}
+medians: {'loan_amount': 227837.484, 'fico': 744.987, 'ltv': 79.293, 'dti': 36.708, 'age': 88.77}
+in words: rate/term refi | ['purchase 48%, rate/term refi 27%, cash-out refi 25%', 'owner-occupied 89%, investor 7.1%, second home 3.8%', 'single-family 63%, PUD 28%, condo 8.1%', 'first-time buyers 22%', 'retail 55%, correspondent 36%, broker 8.6%', 'with MI 13%', '30 or more days delinquent 1.3%', '2-4 units 1.7%', 'CA 10%, TX 10%, FL 8.0%', 'originated 2020 63%, 2016 19%, 2017 12%']
+GNM:2024-003 G6 loans: {'loan_count': 33899, 'avg_loan_amount': 338262, 'ltv': 93.77, 'dti': 45.74, 'fico': 702, 'invol_pct': None}
+GNM:2024-003 G6 mix: {'loan_type': {'F': 73.32, 'V': 25.63, 'R': 0.94, 'N': 0.11}, 'delinquency': {'3': 5.76, '1': 4.25, '2': 1.57}} | medians: {'loan_amount': 365268.621, 'fico': 697.573, 'ltv': 97.955, 'dti': 46.969}
+in words: ['FHA 73%, VA 26%, RD 0.9%, Section 184 0.1%', 'purchase 86%, refinance 13%, modification 1.2%, re-performing 0.1%', 'refinances: cash-out refi 12%, non-streamline refi 1.2%, streamline refi 0.3%', 'first-time buyers 60%', 'down-payment assistance 2.7%', 'buydowns 2.7%', 'correspondent 42%, retail 37%, broker 21%', 'delinquent 12% (90 or more days 5.8%, 30 days 4.2%, 60 days 1.6%)', 'FHA partial claims 4.5%', 're-pooled 1.3%', 'FL 12%, CA 12%, TX 10%', 'originated 2023 91%, 2024 9.4%']
+{'key': 'FNM:2021-011/2/pool:BM5024', 'pool_id': 'BM5024', 'subgroup': '2A', 'balance': 14955308.03, 'balance_now': 3733968.202577134, 'wac_now': 3.802, 'wam_now': 242, 'wala_now': 105, 'as_of': '202609', 'basis': 'pools', 'paid_off': False}
+type: {'pool_agency': 'FNM', 'program': 'UMBS', 'pool_type': 'Conventional Long-Term, Level-Payment Mortgages; Single-Family; maturing or due in 30 years or less', 'term': 30, 'rate_type': 'fixed', 'features': []}
+attributes: {'loan_count': 20489, 'avg_loan_amount': 277166.82, 'ltv': 75.0, 'fico': 761.0, 'tpo_pct': 53.34, 'servicer': 'SCR'}
+mix: {'purpose': {'P': 67.91, 'C': 11.34, 'N': 20.75}, 'occupancy': {'P': 94.27, 'S': 4.86, 'I': 0.87}, 'property_type': {'CP': 3.22, 'CO': 8.92, 'PU': 32.25, 'SF': 55.53, 'MH': 0.08}, 'channel': {'B': 9.71, 'C': 43.69, 'R': 46.6}}
+2A: 10 pools, 4,981,164 now
+2B: 13 pools, 6,358,952 now
+2C: 2 pools, 21,713,202 now
+25 components; first key FNM:2021-011/2/pool:BM5024 | share 0.193
+group speeds: {'as_of': '202609', 'basis': 'pool', 'cpr1': 5.2167, 'cpr3': 5.1862, 'cpr6': 5.4447, 'cpr12': None, 'coverage': None, 'depth': None}
+cohort speeds: {'label': 'blend of FNCL 3 2020, FNCL 3 2018, FNCL 3 2017, FGLMC 3 2018 and 3 more', 'n_pools': 20319, 'cpr1': 6.129197300795621, 'cpr3': 6.641008822783791, 'cpr6': 6.428085279057722, 'cpr12': None}
+own-pool speeds: {'n_pools': 25, 'coverage': 1.0, 'cpr1': 5.075878458032257, 'cpr3': 4.742048003644261, 'cpr6': 5.1320475568675805, 'cpr12': None}
+history, last 3 months: [('202607', 5.2262), ('202608', 5.1157), ('202609', 5.2167)]
+pool speed: {'pool_id': 'FM4719', 'share': 0.6, 'cpr1': 3.2, 'cpr3': 2.4, 'cpr6': 3.7, 'wac_now': 3.9, 'wala_now': 75, 'fico': 733.0, 'avg_loan_amount': 188102.4, 'tpo_pct': 46.0}
+pool speed: {'pool_id': 'BM5024', 'share': 0.1, 'cpr1': 6.4, 'cpr3': 7.2, 'cpr6': 6.5, 'wac_now': 3.8, 'wala_now': 105, 'fico': 761.0, 'avg_loan_amount': 277166.8, 'tpo_pct': 53.3}
+pool speed: {'pool_id': 'AL9859', 'share': 0.1, 'cpr1': 5.3, 'cpr3': 5.9, 'cpr6': 5.9, 'wac_now': 3.6, 'wala_now': 118, 'fico': 761.0, 'avg_loan_amount': 284863.1, 'tpo_pct': 50.3}
+pool speed: {'pool_id': 'FM5231', 'share': 0.1, 'cpr1': 13.7, 'cpr3': 12.1, 'cpr6': 9.4, 'wac_now': 3.9, 'wala_now': 75, 'fico': 733.0, 'avg_loan_amount': 188157.9, 'tpo_pct': 30.9}
+by fico: {'band': '720-760', 'n_pools': 6, 'share': 0.7, 'cpr1': 4.9, 'cpr3': 4.0, 'cpr6': 4.6, 'wac_now': 3.9, 'wala_now': 75.2, 'fico': 733.1, 'avg_loan_amount': 188536.8}
+by fico: {'band': '760+', 'n_pools': 19, 'share': 0.3, 'cpr1': 5.3, 'cpr3': 6.2, 'cpr6': 6.0, 'wac_now': 3.7, 'wala_now': 112.2, 'fico': 761.0, 'avg_loan_amount': 281077.7}
+by avg_loan_amount: {'band': '150,000-250,000', 'n_pools': 2, 'share': 0.7, 'cpr1': 4.9, 'cpr3': 4.0, 'cpr6': 4.6, 'wac_now': 3.9, 'wala_now': 75.0, 'fico': 733.0, 'avg_loan_amount': 188111.2}
+by avg_loan_amount: {'band': '250,000-400,000', 'n_pools': 23, 'share': 0.3, 'cpr1': 5.3, 'cpr3': 6.2, 'cpr6': 6.0, 'wac_now': 3.7, 'wala_now': 112.2, 'fico': 761.0, 'avg_loan_amount': 280975.4}
+by subgroup: {'band': '2C', 'n_pools': 2, 'share': 0.7, 'cpr1': 4.9, 'cpr3': 4.0, 'cpr6': 4.6, 'wac_now': 3.9, 'wala_now': 75.0, 'fico': 733.0, 'avg_loan_amount': 188111.2}
+by subgroup: {'band': '2B', 'n_pools': 13, 'share': 0.2, 'cpr1': 5.0, 'cpr3': 5.8, 'cpr6': 5.9, 'wac_now': 3.6, 'wala_now': 117.7, 'fico': 760.7, 'avg_loan_amount': 280334.5}
+by subgroup: {'band': '2A', 'n_pools': 10, 'share': 0.2, 'cpr1': 5.7, 'cpr3': 6.7, 'cpr6': 6.2, 'wac_now': 3.8, 'wala_now': 105.2, 'fico': 761.4, 'avg_loan_amount': 281793.6}
+Fannie Mae 2024-020 Group 2 collateral: underlying (underlying certificates)   37,824,903.96 at issuance (2024-04-30)
+  types         agency FRE 66%, FNM 34%; program Gold PC 62%, MBS 19%, Supers 15%; term 30 81%, 40 19%; fixed 100%; loans conventional 100%; features re-performing 19%, modified 19%   [look-through, 100% of the balance on file]
+  current (202609)  balance 29,269,454.71  factor 0.7738  WAC 5.021%  WAM 185  WALA 185   [through the held certificates to their collateral]
+  loans (202610)  88,767 loans in 184 pools  avg loan 214,425  LTV 91  CLTV 99  DTI 40  FICO 718  TPO 13%   [look-through, 100% of the balance on file]
+                  servicers Multiple 61%; SCR 19%; WELLS FARGO BANK, NATIONAL ASSOCIATION 8%; NEW RESIDENTIAL MORTGAGE LLC 3% and 14 more
+  mix (202610)    rate/term refi 62%, modified 19%, purchase 12%, cash-out refi 7.2%; owner-occupied 87%, investor 11%, second home 2.5%
+                  single-family 76%, PUD 15%, condo 8.5%; first-time buyers 7.5%; retail 87%, correspondent 7.0%, broker 6.3%; with MI 5.9%
+                  30 or more days delinquent 3.6%; 2-4 units 8.4%; modified 19%; CA 17%, NY 8.9%, FL 5.9%; originated 2011 49%, 2013 16%, 2003 12%   [look-through, 100% of the balance on file]
+  holds 4 certificate(s):
+    FNM:2020-034 K     3136BAJC9   68.6% of the class  at issue 6,386,311.01  now 4,399,145.00  WAC 5.046% WAM 231 WALA 119
+    FNM:2022-076 GA    3136BPKW0   49.1% of the class  at issue 8,222,285.20  now 5,628,916.31  WAC 4.039% WAM 347 WALA 120
+    FRE:4286 ET    3137B6SS1   44.9% of the class  at issue 5,047,372.40  now 4,068,970.43  WAC 5.023% WAM 104 WALA 246
+    FRE:5333 B     3137HALF1  100.0% of the class  at issue 18,168,935.35  now 15,060,392.58  WAC 5.377% WAM 192 WALA 154
+  look-through (202610): WAC 5.021%  WAM 185  WALA 185   over 100% of the group, 11 leaf group(s)
+     28.3%  FRE:4016 G8  Gold PC 30-year 5%  WAC 5.358% WAM 163 WALA 185  (pools, 3 down)
+     23.9%  FRE:4030 G7  Gold PC and Gold Giant 30-year 5%  WAC 5.389% WAM 161 WALA 184  (pools, 3 down)
+     19.0%  FNM:2022-076 G5  MBS 40-year 3.5%  WAC 4.038% WAM 316 WALA 149  (pools, 1 down)
+     14.8%  FNM:2019-021 G3  Supers 30-year 4.5%  WAC 5.041% WAM 201 WALA 148  (pools, 2 down)
+      7.0%  FRE:3566 G1  Gold PC and Gold Giant 30-year 4.5%  WAC 5.015% WAM 77 WALA 274  (pools, 2 down)
+      3.5%  FRE:3545 G2  Gold PC 30-year 4.5%  WAC 5.032% WAM 74 WALA 278  (pools, 2 down)
+      1.4%  FRE:3519 G7  Gold PC 30-year 4.5%  WAC 4.998% WAM 74 WALA 279  (pools, 2 down)
+      1.0%  FRE:3519 G6  Gold PC 30-year 4.5%  WAC 4.982% WAM 73 WALA 278  (pools, 2 down)
+      0.5%  FRE:3551 G2  Gold PC 30-year 4.5%  WAC 5.070% WAM 77 WALA 279  (pools, 2 down)
+      0.3%  FRE:3515 G6  Gold PC and Gold Giant 30-year 4.5%  WAC 5.298% WAM 93 WALA 254  (pools, 2 down)
+      0.2%  FRE:3551 G3  Gold PC 30-year 4.5%  WAC 5.072% WAM 73 WALA 278  (pools, 2 down)
+look-through types: {'basis': 'look-through', 'agency': {'FRE': 0.6617, 'FNM': 0.3383}, 'program': {'Gold PC': 0.6173, 'MBS': 0.1899, 'Supers': 0.1484, 'Gold Giant': 0.0445}}
+look-through loans: {'basis': 'look-through', 'loan_count': 88767, 'avg_loan_amount': 214425, 'ltv': 91.31, 'fico': 718}
+3 down  FRE:4016 G8: 22 pools, 28.3% of the group
+3 down  FRE:4030 G7: 21 pools, 23.9% of the group
+1 down  FNM:2022-076 G5: 2 pools, 19.0% of the group
+2 down  FNM:2019-021 G3: 1 pools, 14.8% of the group
+2 down  FRE:3566 G1: 21 pools, 7.0% of the group
+one component: {'key': 'FNM:2024-020/2>FNM:2019-021/3/pool:BM5055', 'pool_key': 'FNM:2019-021/3/pool:BM5055', 'level': 2, 'share': 0.14838507234159773, 'basis': 'engine'}
+97 multifamily loans; first: {'pool_id': 'AT8559', 'balance': 2990256.93, 'rate': 6.38, 'penalty_end': '2027-10'} | now: {'upb': 15484058.95, 'premium_end': '2027-10-01', 'months_delinquent': 0}

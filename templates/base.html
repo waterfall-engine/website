@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<link rel="canonical" href="${canonical}">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="${og_title}">
+<meta property="og:description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${canonical}">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="${favicon}">
+<link rel="stylesheet" href="${root}assets/style.css">
+<link rel="stylesheet" href="${root}assets/code.css">
+${extra_head}
+</head>
+<body class="${body_class}">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="${root}">${mark}<span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="${root}guide/">User's Guide</a>
+      <a href="${root}examples/">Examples</a>
+      <a href="${root}validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+${main}
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © ${year} Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

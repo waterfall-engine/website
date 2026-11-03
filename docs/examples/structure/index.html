@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Reading a deal&#x27;s structure: a re-REMIC&#x27;s tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group&#x27;s payment rules as text and as data · Examples · Waterfall Engine</title>
+<meta name="description" content="Guide sections 11 (Re-REMIC trees), 12 (Validation summaries) and 13 (Waterfall logic).">
+<link rel="canonical" href="https://waterfallengine.com/examples/structure/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="8. Reading a deal&#x27;s structure: a re-REMIC&#x27;s tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group&#x27;s payment rules as text and as data · Examples · Waterfall Engine">
+<meta property="og:description" content="Guide sections 11 (Re-REMIC trees), 12 (Validation summaries) and 13 (Waterfall logic).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/examples/structure/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page example-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">Examples</a></p>
+    <ol class="toc">
+<li><a href="../../examples/lookup/">1. Lookup</a>
+</li>
+<li><a href="../../examples/collateral/">2. Collateral</a>
+</li>
+<li><a href="../../examples/cashflows/">3. Cashflows</a>
+</li>
+<li><a href="../../examples/prepay-models/">4. Prepayment models</a>
+</li>
+<li><a href="../../examples/indices/">5. Indices</a>
+</li>
+<li><a href="../../examples/price-yield/">6. Price and yield</a>
+</li>
+<li><a href="../../examples/scenarios/">7. Scenarios</a>
+</li>
+<li class="current"><a href="./">8. Structure</a>
+</li>
+<li><a href="../../examples/the-command-line/">The command line</a>
+</li>
+<li><a href="../../examples/a-deal-page-app/">A deal page app</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">Examples</a></p>
+    <h1>8. Reading a deal&#x27;s structure: a re-REMIC&#x27;s tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group&#x27;s payment rules as text and as data</h1>
+<p>Guide sections <a href="../../guide/re-remic-trees/">11 (Re-REMIC trees)</a>, <a href="../../guide/validation-summaries/">12 (Validation summaries)</a> and <a href="../../guide/waterfall-logic/">13 (Waterfall logic)</a>.</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span>python3<span class="w"> </span>examples/08_structure.py
+</code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="c1"># -- a re-REMIC tree: what each group holds, level by level, with current balances</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FRE:5615"</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">tree_view</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>                                 <span class="c1"># or d.group(7).tree_view()</span>
+<span class="n">text</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">tree</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[:</span><span class="mi">18</span><span class="p">]),</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">..."</span><span class="p">)</span>
+<span class="n">edges</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">tree</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>                                  <span class="c1"># flat parent -&gt; child list, for drawing a graph</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">edges</span><span class="p">),</span> <span class="s2">"edges; first:"</span><span class="p">,</span> <span class="n">edges</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"holders of 3137HB6F6:"</span><span class="p">,</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3137HB6F6"</span><span class="p">)</span><span class="o">.</span><span class="n">holders</span><span class="p">())</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136BRWW3"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span>              <span class="c1"># Fannie Mae 2024-020 group 2, a re-REMIC three levels deep</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"leaf groups its speed rests on:"</span><span class="p">,</span> <span class="p">[(</span><span class="n">lf</span><span class="p">[</span><span class="s2">"deal_id"</span><span class="p">],</span> <span class="n">lf</span><span class="p">[</span><span class="s2">"grp"</span><span class="p">],</span> <span class="n">lf</span><span class="p">[</span><span class="s2">"depth"</span><span class="p">],</span> <span class="nb">round</span><span class="p">(</span><span class="n">lf</span><span class="p">[</span><span class="s2">"share"</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span> <span class="k">for</span> <span class="n">lf</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">leaves</span><span class="p">()[:</span><span class="mi">4</span><span class="p">]],</span> <span class="s2">"..."</span><span class="p">)</span>
+
+<span class="c1"># -- validation: modeled WALs against the prospectus's decrement tables</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FRE:4452"</span><span class="p">)</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">validation</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"validated groups:"</span><span class="p">,</span> <span class="p">[(</span><span class="n">x</span><span class="p">[</span><span class="s2">"grp"</span><span class="p">],</span> <span class="n">x</span><span class="p">[</span><span class="s2">"ok"</span><span class="p">],</span> <span class="n">x</span><span class="p">[</span><span class="s2">"cells"</span><span class="p">])</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">v</span><span class="p">[</span><span class="s2">"groups"</span><span class="p">]],</span> <span class="s2">"| tolerance"</span><span class="p">,</span> <span class="n">v</span><span class="p">[</span><span class="s2">"tolerance_years"</span><span class="p">],</span> <span class="s2">"years"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"group 3:"</span><span class="p">,</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">validation</span><span class="p">()[</span><span class="n">x</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"validated"</span><span class="p">,</span> <span class="s2">"cells"</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">,</span> <span class="s2">"tolerance_years"</span><span class="p">)})</span>
+<span class="n">ak</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"AK"</span><span class="p">)</span><span class="o">.</span><span class="n">validation</span><span class="p">()</span>                                <span class="c1"># prospectus vs modeled WAL at each published speed</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"AK (group 3), WAL in years at each published speed:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ak</span><span class="p">[</span><span class="s2">"rows"</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'speed'</span><span class="p">]</span><span class="si">:</span><span class="s2">&gt;6.0f</span><span class="si">}</span><span class="s2">  prospectus </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'prospectus_wal'</span><span class="p">]</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2">  model </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'model_wal'</span><span class="p">]</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2">  diff </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'difference'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># a group or class without a summary returns None</span>
+
+<span class="c1"># -- the waterfall: each group's rules as English written by our templates, and as data</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2024-051"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">waterfall_text</span><span class="p">())</span>
+<span class="n">wf</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">waterfall</span><span class="p">()</span>                                           <span class="c1"># the same rules as a structure, one shape for all three agencies</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"structure keys:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">wf</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">wf</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="n">wf</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">wf</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)[:</span><span class="mi">600</span><span class="p">],</span> <span class="s2">"..."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"AF's role:"</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">classes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">role</span><span class="p">(),</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)[:</span><span class="mi">400</span><span class="p">])</span>
+
+<span class="c1"># -- the same on the command line:</span>
+<span class="c1">#   python3 -m remic tree FRE:5615 --depth 3 | python3 -m remic holders 3137HB6F6 | python3 -m remic leaves FRE:5615</span>
+<span class="c1">#   python3 -m remic validation FRE:4452 | python3 -m remic validation &lt;CUSIP of AK&gt;</span>
+</code></pre></div><h2>What it prints</h2><div class="output"><div class="highlight"><pre><span></span><code>Freddie Mac 5615 (FRE:5615)  as of 202611
+  FRE:5615 G1  [loans]  bal 100,760,029  7.8 CPR (realized)  validated 15/15
+    loans/pools: 1 row(s), 111,358,967 at issue
+  FRE:5615 G2  [loans]  bal 133,590,973  11.1 CPR (pool)  validated 15/15
+    loans/pools: 12 row(s), 319,001,448 at issue
+  FRE:5615 G3  [loans]  bal 74,525,684  18.2 CPR (pool)  validated 18/18
+    loans/pools: 10 row(s), 181,802,956 at issue
+  FRE:5615 G4  [loans]  bal 147,771,642  9.9 CPR (pool)  validated 15/15
+    loans/pools: 3 row(s), 331,643,178 at issue
+  FRE:5615 G5  [loans]  bal 268,192,383  4.7 CPR (pool)  validated 15/15
+    loans/pools: 23 row(s), 606,887,610 at issue
+  FRE:5615 G6  [loans]  bal 118,161,142  13.0 CPR (pool)  validated 30/30
+    loans/pools: 46 row(s), 276,080,900 at issue
+  FRE:5615 G7  [re-REMIC]  bal -
+    holds FRE:5349 S  share 100.00%  held 21,423,652  factor 0.4285
+      FRE:5349 G1  [loans]  bal 21,423,651  29.8 CPR (pool)  validated 20/20
+        loans/pools: 18 row(s), 100,204,762 at issue
+    holds FRE:5378 SA  share 100.00%  held 17,422,794  factor 0.3485 
+...
+14 edges; first: {'parent_deal': 'FRE:5615', 'parent_grp': '7', 'level': 0, 'child_deal': 'FRE:5349', 'child_grp': '1', 'class': 'S', 'share': 1.0, 'held_now': 21423651.5, 'status': 'ok'}
+holders of 3137HB6F6: [{'deal_id': 'FRE:5615', 'grp': '7', 'subgroup': '7a', 'share': 1.0, 'balance_at_issue': 35000000.0, 'held_now': 16195718.7}]
+leaf groups its speed rests on: [('FRE:4016', '8', 3, 0.283), ('FRE:4030', '7', 3, 0.239), ('FNM:2022-076', '5', 1, 0.19), ('FNM:2019-021', '3', 2, 0.148)] ...
+validated groups: [('1', 89, 90), ('2', 5, 5), ('3', 25, 25), ('4', 25, 25), ('5', 20, 20), ('7', 15, 15)] | tolerance 0.25 years
+group 3: {'validated': True, 'cells': 25, 'ok': 25, 'tolerance_years': 0.25}
+AK (group 3), WAL in years at each published speed:
+       0  prospectus  13.60  model  13.65  diff +0.05
+     150  prospectus   3.80  model   3.86  diff +0.06
+     213  prospectus   3.80  model   3.84  diff +0.04
+     244  prospectus   3.80  model   3.84  diff +0.04
+     500  prospectus   2.50  model   2.51  diff +0.01
+GNM:2024-051 Group 3
+Group 3 principal, paid
+   50% to AF until retired.
+   50% in this order:
+      1. to PK, PM and PW, sequentially, until reduced to their scheduled balances.
+      2. to QD until reduced to its scheduled balance.
+      3. to QU until retired.
+      4. to QD until retired (what remains after the schedules).
+      5. to PK, PM and PW, sequentially, until retired (what remains after the schedules).
+AS is a notional class: its notional balance is 100% of AF.
+SA is a notional class: its notional balance is 100% of AF.
+BI is a notional class: its notional balance is 83.3333% of QC and QD; plus 83.3333% of QU and UA.
+IJ is a notional class: its notional balance is 8.33333% of the Group 3 collateral.
+IN is a notional class: its notional balance is 16.6667% of PA and PK.
+IP is a notional class: its notional balance is 16.6667% of PA, PB, PK and PM.
+JI is a notional class: its notional balance is 8.33333% of the Group 3 collateral; plus 5.55556% of the Subgroup 15A collateral; plus 8.33333% of the Subgroup 15B collateral.
+NI is a notional class: its notional balance is 16.6667% of PK and PM.
+QI is a notional class: its notional balance is 83.3333% of QC and QD.
+UI is a notional class: its notional balance is 83.3333% of QU and UA.
+AF: SOFR30A + 0.5%, capped at 7%, floored at 0.5%.
+AS: 6.5% - SOFR30A, capped at 0.5%, floored at 0%.
+PK: fixed 5%.
+PM: fixed 5%.
+PW: fixed 5%.
+QD: fixed 5%.
+QU: fixed 5%.
+SA: 6% - SOFR30A, capped at 6%, floored at 0%.
+structure keys: ['coupons', 'deal_id', 'grp', 'notionals', 'schema', 'sources']
+{"deal_id": "GNM:2024-051", "grp": "3", "schema": "wf1", "sources": [{"source": "principal", "pct": 1.0, "remainder": false, "subgroup": null, "group": 3, "rule": {"type": "split", "branches": [{"pct": 0.49999999604, "rule": {"type": "sequential", "classes": ["AF"], "until": "retired"}}, {"pct": 0.50000000396, "rule": {"type": "in_order", "steps": [{"type": "sequential", "classes": ["PK", "PM", "PW"], "until": "scheduled_balance"}, {"type": "sequential", "classes": ["QD"], "until": "scheduled_balance"}, {"type": "sequential", "classes": ["QU"], "until": "retired"}, {"type": "sequential", "clas ...
+AF's role: {"deal_id": "GNM:2024-051", "class": "AF", "grp": "3", "paid_from": [{"step": "50% share", "until": "retired", "with": [], "how": "sequential", "source": "Group 3 principal"}], "accretes_to": null, "notional": null, "coupon": "SOFR30A + 0.5%, capped at 7%, floored at 0.5%"}
+</code></pre></div></div>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../examples/scenarios/"><span>Previous</span>7. Scenarios</a><a class="next" href="../../examples/the-command-line/"><span>Next</span>The command line</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

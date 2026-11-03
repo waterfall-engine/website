@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15. Performance · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="Speed is where the engine is going as much as where it is, so this section gives both: what a run costs today, and what the compiled engine, measured on prototypes against the current engine, delivers.">
+<link rel="canonical" href="https://waterfallengine.com/guide/performance/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="15. Performance · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="Speed is where the engine is going as much as where it is, so this section gives both: what a run costs today, and what the compiled engine, measured on prototypes against the current engine, delivers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/performance/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li class="current"><a href="./">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>15. Performance</h1>
+<p>Speed is where the engine is going as much as where it is, so this section gives both: what a run costs today, and what the compiled engine, measured on prototypes against the current engine, delivers.</p>
+<p><strong>Today.</strong> A class's cashflows project only the groups the class is figured from, and each group's payment rules and pool amortization run compiled, for all three agencies. One path, at new speeds each time, after the deal has loaded:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Group</th>
+<th>Earlier engine (October 28)</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fannie Mae 2021-011 C</td>
+<td>2, three subgroups of pools</td>
+<td>20.7 ms</td>
+<td>3.7 ms</td>
+</tr>
+<tr>
+<td>Ginnie Mae 2020-077 MA</td>
+<td>16 of 19, holding certificates of other deals</td>
+<td>257 ms</td>
+<td>24 ms</td>
+</tr>
+<tr>
+<td>Freddie Mac 5690 SB</td>
+<td>exchanged from groups 2 and 4</td>
+<td>21.8 ms</td>
+<td>2.9 ms</td>
+</tr>
+<tr>
+<td>Freddie Mac 3417 FA</td>
+<td>1</td>
+<td>236 ms</td>
+<td>38 ms</td>
+</tr>
+<tr>
+<td>Fannie Mae 2022-022 AB</td>
+<td>6, holding Freddie Mac certificates</td>
+<td>1,900 ms</td>
+<td>483 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>The slowest case left is a deep re-REMIC tree: Freddie Mac 5269 BA's collateral reaches 863 deals, and one path takes 2.8 s.</p>
+<p><strong>Many paths at once.</strong> <code>cashflows()</code> with <code>paths=</code> (<a href="../../guide/cashflow-projections/">section 7</a>) runs every path through one pass of each group: your model called once per pool for all the paths, every pool of every path amortized in one compiled call across the processor's cores (an ARM pool on each path's own reset rates), and the group's payment rules run for all paths together, held deals included. 300 paths, each with its own rate paths and a prepayment model reading them (MacBook Air M5):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Collateral components</th>
+<th>Per path, 300 paths in one call</th>
+<th>300 one-path calls, same model, per path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fannie Mae 2021-011 C</td>
+<td>26</td>
+<td>0.26 ms</td>
+<td>1.7 ms</td>
+</tr>
+<tr>
+<td>Ginnie Mae 2020-077 MA</td>
+<td>184 in its group's tree</td>
+<td>1.1 ms</td>
+<td>9.4 ms</td>
+</tr>
+<tr>
+<td>Freddie Mac 3417 FA</td>
+<td>801 in its group's tree</td>
+<td>18 ms</td>
+<td>66 ms</td>
+</tr>
+<tr>
+<td>Freddie Mac 5217 C</td>
+<td>495 pools</td>
+<td>1.8 ms</td>
+<td>25 ms</td>
+</tr>
+<tr>
+<td>Fannie Mae 2015-021 WF</td>
+<td>321 ARM pools</td>
+<td>3.1 ms</td>
+<td>27.5 ms</td>
+</tr>
+<tr>
+<td>Ginnie Mae 2014-069 WF</td>
+<td>325 ARM pools</td>
+<td>2.2 ms</td>
+<td>20.6 ms</td>
+</tr>
+<tr>
+<td>Freddie Mac 5155 F</td>
+<td>216 ARM pools</td>
+<td>2.5 ms</td>
+<td>21.4 ms</td>
+</tr>
+<tr>
+<td>Ginnie Mae 2024-086 A</td>
+<td>248 multifamily loans</td>
+<td>2.3 ms</td>
+<td>89 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both columns are timed the same way, after the deal has loaded. The first four rows use the model of <a href="../../guide/quick-start/">section 4</a> on one SOFR path per path; the ARM rows a toy model reading three rate paths of the user's (short, hybrid and fixed), with every index the ARM pools reset on following the short path, so each path's resets differ. A one-path call builds only the class it is asked for and what that class is figured from, coupons included; until October 31 it worked out every class of the group, and on 2020-077 MA with this model six other classes re-ran their held deals on every path (2.1 s a path). Each path of many is checked against its one-path call: 13,725 classes of 258 deals, four paths each, all within a cent, and since November 1 a further 2,853 classes of 51 deals, ARM groups of all three agencies among them, and 690 classes of 40 multifamily deals, all equal. The multifamily row uses the same toy model, one speed for the group on each path. A model written for one path at a time, through <code>remic.per_path</code>, gives up about half of the gain on the ARM groups (4.8, 4.2 and 3.6 ms a path). Freddie Mac 3417's and 5217's one-path figures are the mean of 30 calls; 5217 group 4, the Freddie Mac group with the most pools, runs its 300 paths in 0.54 s, about 0.2 s of it the model itself. With one speed per path, Freddie Mac 5269 BA, whose collateral reaches 863 deals, takes 0.66 s a path in a batch of 64 against 2.8 s one at a time. Many paths whose speeds would pass about a gigabyte run a chunk at a time. A model that gives every one of 5269's 23,544 collateral components its own speed still needs several gigabytes either way.</p>
+<p><strong>The compiled engine.</strong> Each group's payment rules are compiled once into a program that runs in C, in 64-bit arithmetic, together with the amortization of its pools. It is built into the package, so there is nothing extra to install. Groups of all three agencies run compiled today. In a test over 184 Fannie Mae and Ginnie Mae deals, 98.5% of group runs compiled, and over 300 Freddie Mac deals 99.7%, and every one gave the interpreter's balances to within a billionth of a dollar. The rest, a few rule types such as par curves and segment pots, stay on the interpreter. Running many paths at once, one per processor thread, is where the compiled program pays off most, as these prototype measurements show, checked to the cent on every class and every month over 300 random prepayment paths:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Payment rules</th>
+<th>Current engine, per path</th>
+<th>Compiled, per path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fannie Mae 2025-114, group 1</td>
+<td>a PAC pair and an accrual class</td>
+<td>2.9 ms</td>
+<td>1.5 µs</td>
+</tr>
+<tr>
+<td>Fannie Mae 2022-022, group 6</td>
+<td>16 classes: a PAC schedule, two accrual classes, pro rata steps, splits over five subgroups</td>
+<td>1,851 ms (whole deal)</td>
+<td>7.8 µs</td>
+</tr>
+<tr>
+<td>Fannie Mae 2022-029, group 2</td>
+<td>20 classes: four accrual classes, nested splits, per-date dollar caps</td>
+<td>1,323 ms (whole deal)</td>
+<td>8.0 µs</td>
+</tr>
+<tr>
+<td>Fannie Mae 2024-044 holding 2021-039 BT</td>
+<td>a re-REMIC: the held deal's waterfall feeding the holder's</td>
+<td>2.8 s (both deals)</td>
+<td>10 µs</td>
+</tr>
+</tbody>
+</table></div>
+<p>The whole-deal figures include the other groups and the trees of certificates those groups hold; the compiled figure is the group's waterfall given its collateral, and the rest of the deal compiles the same way. A realistic Monte Carlo, 300 rate paths as a lookup grid, an S-curve prepayment model evaluated at every pool, path and month, discounting along each path and the average over paths, came to 2.5 ms for a single-pool group, 22 ms for a 16-class group over 55 pools and 0.5 s for 2,600 pools, all on the CPU. Model evaluation times pools is the cost; the waterfall, the discounting and the averaging are negligible beside it.</p>
+<p><strong>GPUs.</strong> A GPU helps on the pool-and-model stage of many-pool groups (8 times faster on 2,600 pools) and on heavy prepayment models, and not on waterfalls, where it is slower than the CPU cores below thousands of paths. Exact cashflows need 64-bit arithmetic, which NVIDIA GPUs provide and Apple's do not, so the compiled engine runs on the CPU cores on every machine, with the GPU as an option where it computes in 64-bit, or in 32-bit for statistics where dollars do not matter.</p>
+<p><strong>Loan level.</strong> Rep lines (<a href="../../guide/cashflow-projections/">section 7</a>) keep loan-level modelling on the CPU: 3,940 lines reproduce a 51,644-loan projection to 0.001% of value and 0.002 years of WAL in a fifteenth of the time. On Freddie Mac's pools the same: the largest held Freddie Mac pool, 12,538 loans in 1,323 lines, and two others of 6,463 and 6,829 loans, come within 0.005% of value and 0.004 years of WAL of every loan run one by one, and a PAC/Z waterfall's classes on them within 0.05 of a point, where a single pool-level row misses by 0.3% to 0.6% of value and up to 2.9 points on the Z.</p>
+<p>The timings are on a MacBook Air (Apple M5); yours will differ.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/command-line/"><span>Previous</span>14. Command line</a><a class="next" href="../../guide/approximations-and-scope/"><span>Next</span>16. Approximations and scope</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. From a CUSIP to a deal, its groups and its classes · Examples · Waterfall Engine</title>
+<meta name="description" content="Guide sections 3 (Concepts), 4 (Quick start) and 5.1 (Finding a deal and its classes).">
+<link rel="canonical" href="https://waterfallengine.com/examples/lookup/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="1. From a CUSIP to a deal, its groups and its classes · Examples · Waterfall Engine">
+<meta property="og:description" content="Guide sections 3 (Concepts), 4 (Quick start) and 5.1 (Finding a deal and its classes).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/examples/lookup/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page example-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">Examples</a></p>
+    <ol class="toc">
+<li class="current"><a href="./">1. Lookup</a>
+</li>
+<li><a href="../../examples/collateral/">2. Collateral</a>
+</li>
+<li><a href="../../examples/cashflows/">3. Cashflows</a>
+</li>
+<li><a href="../../examples/prepay-models/">4. Prepayment models</a>
+</li>
+<li><a href="../../examples/indices/">5. Indices</a>
+</li>
+<li><a href="../../examples/price-yield/">6. Price and yield</a>
+</li>
+<li><a href="../../examples/scenarios/">7. Scenarios</a>
+</li>
+<li><a href="../../examples/structure/">8. Structure</a>
+</li>
+<li><a href="../../examples/the-command-line/">The command line</a>
+</li>
+<li><a href="../../examples/a-deal-page-app/">A deal page app</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">Examples</a></p>
+    <h1>1. From a CUSIP to a deal, its groups and its classes</h1>
+<p>Guide sections <a href="../../guide/concepts/">3 (Concepts)</a>, <a href="../../guide/quick-start/">4 (Quick start)</a> and <a href="../../guide/deals-groups-and-classes/#finding-a-deal-and-its-classes">5.1 (Finding a deal and its classes)</a>. Figures in the comments are as of state month 202609.</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span>python3<span class="w"> </span>examples/01_lookup.py
+</code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="c1"># -- a CUSIP names a class: cusip() returns the Class, and the class knows its deal</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136BWZ66"</span><span class="p">)</span>                                                            <span class="c1"># Fannie Mae 2025-060 BP</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">deal</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">deal</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"| class"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"| group"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">number</span><span class="p">)</span>        <span class="c1"># FNM:2025-060 | Fannie Mae 2025-060 | class BP | group 2</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"999999999"</span><span class="p">)</span>                                                            <span class="c1"># a CUSIP the deal database does not have</span>
+<span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"cusip() says:"</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="c1"># -- lookup() reads what a CUSIP names without loading anything; None for an unknown CUSIP</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s2">"3136BWZ66"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">deal_id</span><span class="p">,</span> <span class="s2">"| class"</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">class_name</span><span class="p">,</span> <span class="s2">"| group"</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">group</span><span class="p">,</span> <span class="s2">"| unknown -&gt;"</span><span class="p">,</span> <span class="n">remic</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s2">"999999999"</span><span class="p">))</span>
+
+<span class="c1"># -- the Deal: facts are attributes, anything computed is a method</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">deal</span>                                                                              <span class="c1"># or remic.deal("FNM:2025-060")</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"| closed"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">closing_date</span><span class="p">,</span> <span class="s2">"| original balance"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">original_balance</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"| re-REMIC:"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">is_reremic</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">groups</span><span class="p">),</span> <span class="s2">"groups,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">classes</span><span class="p">),</span> <span class="s2">"classes | state month"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">state_as_of</span><span class="p">(),</span>
+      <span class="s2">"| current balance"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">current_balance</span><span class="p">()</span><span class="si">:</span><span class="s2">,.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>                              <span class="c1"># 9 groups, 202609, 890,673,827.09</span>
+
+<span class="c1"># -- a group and its classes</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"group </span><span class="si">{</span><span class="n">g</span><span class="o">.</span><span class="n">number</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">classes</span><span class="p">)</span><span class="si">}</span><span class="s2"> classes, original balance </span><span class="si">{</span><span class="n">g</span><span class="o">.</span><span class="n">original_balance</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">, "</span>
+      <span class="sa">f</span><span class="s2">"collateral '</span><span class="si">{</span><span class="n">g</span><span class="o">.</span><span class="n">collateral_kind</span><span class="si">}</span><span class="s2">' </span><span class="si">{</span><span class="n">g</span><span class="o">.</span><span class="n">collateral_balance</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  classes:"</span><span class="p">,</span> <span class="p">[</span><span class="n">k</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">classes</span><span class="p">])</span>
+
+<span class="c1"># -- a class, three ways: by name or CUSIP within its deal, or straight from its CUSIP</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"BP"</span><span class="p">)</span>                                                                         <span class="c1"># d.cusip("3136BWZ66"), remic.cusip("3136BWZ66")</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">cusip</span><span class="p">,</span> <span class="s2">"| coupon"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">coupon</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">principal_type</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">interest_type</span><span class="p">,</span>
+      <span class="s2">"| original"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="o">.</span><span class="n">original_balance</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"| final"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">final_distribution</span><span class="p">)</span>     <span class="c1"># BP 3136BWZ66 | 5.0 | PAC FIX | 17,252,000 | 2053-11</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">state</span><span class="p">()</span>                                                                          <span class="c1"># the latest factor row</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  latest factor row:"</span><span class="p">,</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">st</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"pay_month"</span><span class="p">,</span> <span class="s2">"factor"</span><span class="p">,</span> <span class="s2">"current_balance"</span><span class="p">)})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  history months on file:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">history</span><span class="p">()))</span>
+
+<span class="c1"># -- an exchange class carries the group its components come from; one made from several groups has none</span>
+<span class="n">at</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"AT"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  AT: kind </span><span class="si">{</span><span class="n">at</span><span class="o">.</span><span class="n">kind</span><span class="si">}</span><span class="s2">, group </span><span class="si">{</span><span class="n">at</span><span class="o">.</span><span class="n">group</span><span class="si">}</span><span class="s2">, draws on groups </span><span class="si">{</span><span class="n">at</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span><span class="si">}</span><span class="s2">, exchanged from </span><span class="si">{</span><span class="p">[</span><span class="n">e</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'classes'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">at</span><span class="o">.</span><span class="n">exchanges</span><span class="p">()][:</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">sb</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FRE:5690"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"SB"</span><span class="p">)</span>                                                   <span class="c1"># an inverse IO from classes in groups 2 and 4</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  FRE:5690 SB: kind </span><span class="si">{</span><span class="n">sb</span><span class="o">.</span><span class="n">kind</span><span class="si">}</span><span class="s2">, group </span><span class="si">{</span><span class="n">sb</span><span class="o">.</span><span class="n">group</span><span class="si">}</span><span class="s2">, draws on groups </span><span class="si">{</span><span class="n">sb</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># None, ['2', '4']</span>
+
+<span class="c1"># -- everything as plain data, or as a page</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>                                                                         <span class="c1"># a dict, JSON-ready</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"deal summary keys:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">s</span><span class="p">)[:</span><span class="mi">10</span><span class="p">],</span> <span class="s2">"..."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">page</span><span class="p">()[:</span><span class="mi">400</span><span class="p">],</span> <span class="s2">"..."</span><span class="p">)</span>
+</code></pre></div><h2>What it prints</h2><div class="output"><div class="highlight"><pre><span></span><code>FNM:2025-060 | Fannie Mae 2025-060 | class BP | group 2
+cusip() says: CUSIP 999999999 is not in the deal database
+FNM:2025-060 | class BP | group 2 | unknown -&gt; None
+Fannie Mae 2025-060 | closed 2025-07-31 | original balance 1,112,954,369 | re-REMIC: True
+9 groups, 60 classes | state month 202609 | current balance 890,673,827.09
+group 2: 13 classes, original balance 133,930,135, collateral 'loans' 133,930,135
+  classes: ['BC', 'BM', 'BP', 'BU', 'BV', 'BZ', 'FB', 'SB', 'VP', 'VZ', 'AV', 'BA', 'ZA']
+BP 3136BWZ66 | coupon 5.0 | PAC FIX | original 17,252,000 | final 2053-11
+  latest factor row: {'pay_month': '202609', 'factor': 0.91246234, 'current_balance': 15741800.29}
+  history months on file: 9
+  AT: kind exchange, group Group(FNM:2025-060 G1), draws on groups ['1'], exchanged from [{'combination': 1, 'role': 'component', 'class': 'A', 'balance': 24559000.0}]
+  FRE:5690 SB: kind exchange, group None, draws on groups ['2', '4']
+deal summary keys: ['agency', 'closing_date', 'coverage', 'current_balance', 'deal_id', 'deal_type', 'groups', 'is_reremic', 'name', 'original_balance'] ...
+3136BWZ66   Fannie Mae 2025-060 class BP   regular   group 2   PAC/FIX   coupon 5.0
+issued 17,252,000   final 2053-11   deal closed 2025-07-31, 1,112,954,369 original
+as of 202609 (pays 202609): factor 0.91246234   current 15,741,800   rate 5.0   maturity 205311
+last month: principal 91,466   interest 65,972
+factor history: 202601:0.970373  202602:0.963964  202603:0.957145  202604:0.949920  202605 ...
+</code></pre></div></div>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../examples/"><span>Previous</span>All examples</a><a class="next" href="../../examples/collateral/"><span>Next</span>2. Collateral</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

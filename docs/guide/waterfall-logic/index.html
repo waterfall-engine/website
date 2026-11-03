@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. Waterfall logic · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="Each group&#x27;s allocation rules are given as the model runs them, as a structure and as generated English; the text is written by our templates, not copied from the prospectus.">
+<link rel="canonical" href="https://waterfallengine.com/guide/waterfall-logic/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="13. Waterfall logic · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="Each group&#x27;s allocation rules are given as the model runs them, as a structure and as generated English; the text is written by our templates, not copied from the prospectus.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/waterfall-logic/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li><a href="../../guide/floating-rate-classes-and-indices/">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li class="current"><a href="./">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>13. Waterfall logic</h1>
+<p>Each group's allocation rules are given as the model runs them, as a structure and as generated English; the text is written by our templates, not copied from the prospectus.</p>
+<div class="highlight"><pre><span></span><code><span class="n">g</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2024-051"</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">waterfall_text</span><span class="p">())</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>GNM:2024-051 Group 3
+Group 3 principal, paid
+   50% to AF until retired.
+   50% in this order:
+      1. to PK, PM and PW, sequentially, until reduced to their scheduled balances.
+      2. to QD until reduced to its scheduled balance.
+      3. to QU until retired.
+      4. to QD until retired (what remains after the schedules).
+      5. to PK, PM and PW, sequentially, until retired (what remains after the schedules).
+AS is a notional class: its notional balance is 100% of AF.
+AF: SOFR30A + 0.5%, capped at 7%, floored at 0.5%.
+PK: fixed 5%.
+</code></pre></div>
+
+<p>The text lists each source of cash (the group's principal, a subgroup's principal, an accrual class's interest added to its balance), the order and stopping rule of each step, what each notional class follows, and each class's coupon rule.</p>
+<p><strong>The structure.</strong> <code>g.waterfall()</code> returns the same rules as data, the same shape for all three agencies:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sequential</code></td>
+<td>Classes paid one after another, each <code>until</code> a rule</td>
+</tr>
+<tr>
+<td><code>pro_rata</code></td>
+<td>Classes paid in proportion to their balances</td>
+</tr>
+<tr>
+<td><code>in_order</code></td>
+<td>Steps, each before the next</td>
+</tr>
+<tr>
+<td><code>split</code></td>
+<td>The amount divided by percentages</td>
+</tr>
+<tr>
+<td><code>condition</code></td>
+<td>Paid only while or once a condition holds: a date, classes retired, an aggregate schedule, a dollar cap, a collateral balance test</td>
+</tr>
+<tr>
+<td><code>date_switch</code></td>
+<td>One rule before a date, another after</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>until</code> is <code>retired</code>, <code>scheduled_balance</code>, <code>remaining</code> (what is left after the schedules, until retired) or <code>floor</code>.</p>
+<p><strong>A class's role.</strong> <code>cls.role()</code> returns the steps that pay the class, which classes share them, where an accrual class's accretion goes, what a notional class follows, and its coupon rule.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/validation-summaries/"><span>Previous</span>12. Validation summaries</a><a class="next" href="../../guide/command-line/"><span>Next</span>14. Command line</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

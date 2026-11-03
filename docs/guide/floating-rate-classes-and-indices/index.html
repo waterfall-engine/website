@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. Floating-rate classes and indices · REMIC API User&#x27;s Guide</title>
+<meta name="description" content="Every class that does not pay a fixed coupon carries a coupon rule, read from the prospectus and checked against the agencies&#x27; reported coupons.">
+<link rel="canonical" href="https://waterfallengine.com/guide/floating-rate-classes-and-indices/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="9. Floating-rate classes and indices · REMIC API User&#x27;s Guide">
+<meta property="og:description" content="Every class that does not pay a fixed coupon carries a coupon rule, read from the prospectus and checked against the agencies&#x27; reported coupons.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/guide/floating-rate-classes-and-indices/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <ol class="toc">
+<li><a href="../../guide/what-this-package-is-for/">1. What this package is for</a>
+</li>
+<li><a href="../../guide/installation/">2. Installation</a>
+</li>
+<li><a href="../../guide/concepts/">3. Concepts</a>
+</li>
+<li><a href="../../guide/quick-start/">4. Quick start</a>
+</li>
+<li><a href="../../guide/deals-groups-and-classes/">5. Deals, groups and classes</a>
+</li>
+<li><a href="../../guide/current-state-and-speeds/">6. Current state and speeds</a>
+</li>
+<li><a href="../../guide/cashflow-projections/">7. Cashflow projections</a>
+</li>
+<li><a href="../../guide/payment-dates-and-accrual/">8. Payment dates and accrual</a>
+</li>
+<li class="current"><a href="./">9. Floating-rate classes and indices</a>
+</li>
+<li><a href="../../guide/price-and-yield/">10. Price and yield</a>
+</li>
+<li><a href="../../guide/re-remic-trees/">11. Re-REMIC trees</a>
+</li>
+<li><a href="../../guide/validation-summaries/">12. Validation summaries</a>
+</li>
+<li><a href="../../guide/waterfall-logic/">13. Waterfall logic</a>
+</li>
+<li><a href="../../guide/command-line/">14. Command line</a>
+</li>
+<li><a href="../../guide/performance/">15. Performance</a>
+</li>
+<li><a href="../../guide/approximations-and-scope/">16. Approximations and scope</a>
+</li>
+<li><a href="../../guide/monthly-updates/">Appendix A. Monthly updates</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">REMIC API User&#x27;s Guide</a></p>
+    <h1>9. Floating-rate classes and indices</h1>
+<p>Every class that does not pay a fixed coupon carries a coupon rule, read from the prospectus and checked against the agencies' reported coupons. You supply the index levels, or let the API take today's; it applies the rule each period.</p>
+<div class="highlight"><pre><span></span><code><span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2025-060"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"FA"</span><span class="p">)</span>
+<span class="n">k</span><span class="o">.</span><span class="n">rate_terms</span><span class="p">()</span>   <span class="c1"># {'rule': 'index', 'effective_index': 'SOFR30A', 'const': 1.35, 'mult': 1.0,</span>
+                 <span class="c1">#  'cap': 6.5, 'floor': 1.35, 'delay_days': 0, ...}</span>
+<span class="n">k</span><span class="o">.</span><span class="n">rate</span><span class="p">(</span><span class="mf">3.65</span><span class="p">)</span>     <span class="c1"># 5.0 -- the coupon at SOFR30A = 3.65%</span>
+</code></pre></div>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index</code></td>
+<td><code>mult</code> x index + <code>const</code>, within <code>cap</code> and <code>floor</code> (an inverse has a negative <code>mult</code>)</td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>Switches between rates by the level of the index</td>
+</tr>
+<tr>
+<td><code>exchange</code></td>
+<td>An exchange class: the coupon of the classes it is exchanged from, each taken at its amount in the combination</td>
+</tr>
+<tr>
+<td><code>excess</code></td>
+<td>An IO taking the collateral's interest left after the named classes' interest, or all of it (a Ginnie multifamily IO paid its underlying certificates' interest)</td>
+</tr>
+<tr>
+<td><code>collateral_wac</code>, <code>collateral_expr</code></td>
+<td>Set by the collateral's weighted average rate (Ginnie's WACR), or a formula on it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last three depend on the collateral and are computed inside each projection run, so they move with your speed scenario.</p>
+<p><strong>Freddie step and WAC classes.</strong> A Freddie Ascending Rate class steps its coupon on a printed schedule ('July 2018 to June 2019 2.75%, July 2019 and thereafter 3.0%'). Its rule is <code>schedule</code>, with <code>steps</code> listing the payment month each rate starts, and a projection pays each month's scheduled rate. A Weighted Average Coupon class written as 'Group 1 WAC' or 'Group 1 WAC minus the Class Coupon for HB' is read as that formula. Exchange classes built from these classes follow them. Where a circular prints a floater's maximum rate as 'None', the class has no cap, whatever the deal file's cap field says.</p>
+<p><strong>Ginnie formulas.</strong> A Ginnie WAC or IO class's rate is written as a formula on WACR, read from the supplement's sentences: lesser and greater of, sums, differences, products, a divisor, a floor ('but not less than 4.34%'), another class's rate, and the weighted average of other classes' rates. Some of those classes enter the average at an assumed rate, which may itself move with WACR ('Class PB assumed to be the lesser of WACR or 3%'). Formulas may also use balances: a ratio of class balances ('the quotient of the sum of the Class Principal Balances for Classes A, B and FA divided by ... Classes A and B'), a subgroup's share of the trust assets, or subgroup WACRs weighted by class or asset balances. A rate may change after a number of accrual periods ('during each of the first 120 Accrual Periods. Thereafter ...'). 'Adjusted WACR' is taken from the supplement's own definition. Each subgroup's WACR is implied from the classes whose formulas name it, so classes on different subgroups don't pull each other's rates. Only the supplement's own pages are read, not the underlying deals' pages reprinted in its exhibits. <code>rate_terms()</code> shows the formula as text under <code>formula_text</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2014-088"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"IA"</span><span class="p">)</span><span class="o">.</span><span class="n">rate_terms</span><span class="p">()[</span><span class="s2">"formula_text"</span><span class="p">]</span>
+<span class="c1"># 'WACR - weighted average rate of AB, AE, AH, AJ, B, BC, C, VA (AB at lesser of (WACR, 2.75%); AE at lesser of (WACR, 2.75%); AH at lesser of (WACR, 2.9%))'</span>
+</code></pre></div>
+
+<p>A class whose rule could not be read is projected at its latest reported coupon, and its <code>note</code> says so. In the Ginnie tape check these are a small share of the outstanding variable-rate classes, mostly one-off multifamily formulas, and the formula classes that were read reproduce their reported coupons.</p>
+<p><strong>Indices and LIBOR.</strong> Each rule names an effective index. A class whose prospectus names a LIBOR rate now accrues on its replacement: 1-month LIBOR becomes 30-day Average SOFR plus 0.11448%, with the 3, 6 and 12-month spreads 0.26161%, 0.42826% and 0.71513%. COFI falls back to its replacement index. <code>rate_terms()</code> shows the printed index and the adjustment.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Ticker</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOFR30A</code></td>
+<td>SOFR30A Index</td>
+<td>30-day Average SOFR; the effective index of most floaters, including former LIBOR classes</td>
+</tr>
+<tr>
+<td><code>SOFR</code></td>
+<td>SOFRRATE Index</td>
+<td>Overnight SOFR</td>
+</tr>
+<tr>
+<td><code>TERM_SOFR_1M</code></td>
+<td>TSFR1M Index</td>
+<td>1-month CME Term SOFR, used by some Ginnie classes; distinct from SOFR30A</td>
+</tr>
+<tr>
+<td><code>LIBOR_1M</code> ... <code>LIBOR_12M</code></td>
+<td>US0001M ... US0012M Index</td>
+<td>Ceased 2023-06-30; listed for reference</td>
+</tr>
+<tr>
+<td><code>COFI</code></td>
+<td>COF11 Index</td>
+<td>Discontinued 2022</td>
+</tr>
+<tr>
+<td><code>TERM_SOFR_6M</code>, <code>TERM_SOFR_12M</code></td>
+<td>TSFR6M Index, TSFR12M Index</td>
+<td>ARM pools: the cash fallbacks of 6-month and 1-year LIBOR (+0.42826, +0.71513)</td>
+</tr>
+<tr>
+<td><code>CMT_1Y</code>, <code>CMT_3Y</code>, <code>CMT_5Y</code>, <code>CMT_10Y</code></td>
+<td>H15T1Y ... H15T10Y Index</td>
+<td>ARM pools: constant-maturity Treasury</td>
+</tr>
+<tr>
+<td><code>COFI_REPL</code></td>
+<td>ECOFI Index</td>
+<td>ARM pools: Enterprise 11th District COFI Replacement Index</td>
+</tr>
+<tr>
+<td><code>TBILL_6M</code>, <code>PRIME</code></td>
+<td>USGG6M Index, PRIME Index</td>
+<td>ARM pools: 6-month Treasury bill, WSJ Prime Rate</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>deal.indices()</code> lists the indices a deal depends on, with the classes on each and the printed indices that now fall back to it. An index a floating class accrues on has required True. An index only the deal's ARM pools reset on has required False, with the groups holding those pools and the number of pools. <code>remic.indices()</code> lists every index the API knows.</p>
+<p><strong>Supplying indices.</strong> You never have to look up which indices a deal uses. Every cashflow call takes one <code>index=</code> argument, and the engine picks out the indices the deal needs. It ignores the rest, and fills any you left out. Each result records how every index was set, in <code>cf.index_used</code>, and a printed class shows it in its header.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>index=</code></th>
+<th>What the engine does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>left out, or <code>"current"</code></td>
+<td>Every index at today's level, held flat. The default</td>
+</tr>
+<tr>
+<td><code>{"SOFR30A": 3.65}</code></td>
+<td>Your level, held flat. Give any indices you have, more than the deal needs if you like</td>
+</tr>
+<tr>
+<td><code>{"SOFR30A": [3.65, 3.60, ...]}</code></td>
+<td>Your monthly levels: month 1 is the first payment month after the state month, as for a speed vector, and the last value carries on. A numpy array works too</td>
+</tr>
+<tr>
+<td><code>{"SOFR30A": {"2027-01": 3.4, "2027-07": 3.1}}</code></td>
+<td>A dated series keyed by payment month: each month takes the latest value dated at or before it</td>
+</tr>
+<tr>
+<td>a function <code>f(name, months)</code></td>
+<td>Called once for each index the deal uses; returns a level or monthly levels. Suits Monte Carlo</td>
+</tr>
+<tr>
+<td><code>remic.Market(values, fill=...)</code></td>
+<td>Your values, plus a rule for the indices you left out (below)</td>
+</tr>
+</tbody>
+</table></div>
+<p>An index the deal uses that you did not give is filled by the <code>fill</code> rule. The default is <code>"current"</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>fill</code></th>
+<th>An index you did not give</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"current"</code> (default)</td>
+<td>Today's level, held flat</td>
+</tr>
+<tr>
+<td><code>"basis"</code></td>
+<td>Follows the anchor index (SOFR30A unless you set <code>anchor=</code>), at today's spread to it</td>
+</tr>
+<tr>
+<td><code>"error"</code></td>
+<td>Stops the run and names the index</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>"basis"</code> is the usual Monte Carlo choice. You simulate one rate, and every other index moves with it, at a spread fixed at today's level. Under <code>"current"</code>, an index only ARM pools reset on is held at the level each group's own pools imply.</p>
+<div class="highlight"><pre><span></span><code><span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">})</span>                                  <span class="c1"># today's levels</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">})</span>               <span class="c1"># SOFR30A given, the rest today's</span>
+<span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="s2">"2026-11-02"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">remic</span><span class="o">.</span><span class="n">Market</span><span class="p">({</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="n">path</span><span class="p">},</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"basis"</span><span class="p">))</span>
+<span class="n">cf</span><span class="o">.</span><span class="n">index_used</span>
+<span class="c1"># {'SOFR30A': {'source': 'given', 'first': 3.64018},</span>
+<span class="c1">#  'CMT_1Y': {'source': 'basis', 'from': 'SOFR30A', 'spread': -0.01819, 'first': 3.62199}}</span>
+</code></pre></div>
+
+<p><strong>Today's levels.</strong> <code>remic.current_indices()</code> shows the levels the engine fills in, each from your own latest files:</p>
+<ul>
+<li><strong>Floater indices</strong> (SOFR30A, 1-month Term SOFR): the median, over plain floaters on the index, of the coupon the latest tapes paid less the class's margin.</li>
+<li><strong>ARM indices</strong> (CMT, 6- and 12-month Term SOFR, COFI replacement): the median, over seasoned ARM pools on the index, of the pool's rate less its margin.</li>
+<li><strong>No floater and no pool:</strong> the index is taken at the anchor's level.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="n">remic</span><span class="o">.</span><span class="n">current_indices</span><span class="p">()</span>
+<span class="c1"># {'SOFR30A': {'level': 3.64319, 'as_of': '202610', 'from': 'floater coupons on the latest tapes'},</span>
+<span class="c1">#  'TERM_SOFR_1M': {'level': 3.65245, ...}, 'CMT_1Y': {'level': 3.625, ..., 'from': 'ARM pool rates less margins (4957 pools)'},</span>
+<span class="c1">#  'TERM_SOFR_12M': {'level': 3.58987, ...}, 'TERM_SOFR_6M': {'level': 3.69674, ...}, ...}</span>
+</code></pre></div>
+
+<p>These are estimates. They lag the market by the one or two months the agencies take to publish, and an index on only a few pools is noisy. To use your own market levels, pass them in <code>index=</code>, as a dict, or a <code>remic.Market</code> filling only the gaps.</p>
+<p><strong>Names.</strong> Use the API's index names (SOFR30A, TERM_SOFR_1M, CMT_1Y) or their tickers ('SOFR30A Index', 'TSFR1M'), in any case. A misspelt name stops the run and suggests the nearest. LIBOR is not an input: a LIBOR class accrues on its replacement plus the ISDA spread, which the engine adds, so you give SOFR30A.</p>
+<p><strong>Published rates.</strong> The API also keeps the published history of the rates and indices that deals and mortgage models refer to, each value with its date. <code>remic.update_index_data()</code> downloads them from free public sources into <code>rates.db</code> in your <code>REMIC_HOME</code>. The first run takes each series' whole history, about a minute; later runs take only what is new, so you can run it daily.</p>
+<div class="highlight"><pre><span></span><code><span class="n">remic</span><span class="o">.</span><span class="n">update_index_data</span><span class="p">()</span>                              <span class="c1"># what is new, every series</span>
+<span class="n">remic</span><span class="o">.</span><span class="n">index_history</span><span class="p">(</span><span class="s2">"SOFR30A"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2026-10-26"</span><span class="p">)</span>
+<span class="c1"># [{'date': '2026-10-26', 'value': 3.89253}, {'date': '2026-10-27', 'value': 3.89355}, {'date': '2026-10-28', 'value': 3.89522}]</span>
+<span class="n">remic</span><span class="o">.</span><span class="n">index_level</span><span class="p">(</span><span class="s2">"CMT_1Y"</span><span class="p">,</span> <span class="s2">"2026-10-25"</span><span class="p">)</span>              <span class="c1"># the latest value on or before a date</span>
+<span class="c1"># {'series': 'CMT_1Y', 'date': '2026-10-23', 'value': 4.44}</span>
+<span class="n">remic</span><span class="o">.</span><span class="n">index_history</span><span class="p">(</span><span class="s2">"COFI_REPL"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2026-08-01"</span><span class="p">)</span>
+<span class="c1"># [{'date': '2026-08-01', 'value': 2.838, 'published': '2026-09-30'}]</span>
+<span class="n">remic</span><span class="o">.</span><span class="n">index_series</span><span class="p">()</span>                                    <span class="c1"># every series: source, terms, first and last date</span>
+</code></pre></div>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Series</th>
+<th>What</th>
+<th>Source</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOFR</code>, <code>SOFR30A</code>, <code>SOFR90A</code>, <code>SOFR180A</code>, <code>SOFR_INDEX</code></td>
+<td>SOFR, its 30-, 90- and 180-day averages and its index</td>
+<td>New York Fed</td>
+<td>2018; averages 2020</td>
+</tr>
+<tr>
+<td><code>EFFR</code>, <code>OBFR</code>, <code>BGCR</code>, <code>TGCR</code></td>
+<td>Fed funds, overnight bank funding, general collateral rates</td>
+<td>New York Fed</td>
+<td>2000, 2016, 2018</td>
+</tr>
+<tr>
+<td><code>CMT_1M</code> to <code>CMT_30Y</code></td>
+<td>Constant maturity Treasury yields, 14 maturities</td>
+<td>Treasury par yield curve</td>
+<td>1990; newer maturities from their start</td>
+</tr>
+<tr>
+<td><code>TBILL_4W</code> to <code>TBILL_1Y</code>; <code>_CE</code></td>
+<td>Treasury bills, bank discount basis; coupon equivalent</td>
+<td>Treasury daily bill rates</td>
+<td>2002</td>
+</tr>
+<tr>
+<td><code>CMT_1Y_MONTHLY</code>, <code>MTA</code></td>
+<td>Monthly 1-year CMT; the 12-month Treasury average</td>
+<td>Computed from <code>CMT_1Y</code>, rounded as H.15 publishes</td>
+<td>1990</td>
+</tr>
+<tr>
+<td><code>COFI_REPL</code>, <code>COFI_REPL_INST</code>, <code>COFI_FEDERAL</code></td>
+<td>COFI replacement indices (consumer, institutional); Federal COFI</td>
+<td>Freddie Mac</td>
+<td>2022; 1976</td>
+</tr>
+<tr>
+<td><code>PMMS_30Y</code>, <code>PMMS_15Y</code>, <code>PMMS_51ARM</code></td>
+<td>Weekly mortgage rates</td>
+<td>Freddie Mac PMMS</td>
+<td>1971, 1991, 2005 to 2022</td>
+</tr>
+<tr>
+<td><code>PRIME</code>; <code>OBMMI_...</code></td>
+<td>Bank prime rate; Optimal Blue's rate-lock mortgage indices (conforming, jumbo, FHA, VA, USDA, and conforming by FICO and LTV)</td>
+<td>FRED: needs a free FRED API key in <code>FRED_API_KEY</code></td>
+<td>1955; 2017</td>
+</tr>
+</tbody>
+</table></div>
+<p>A daily value's date is the rate's effective date; a PMMS value's is the survey week; a monthly index's is the first of the month the rate is for, with the date it was <code>published</code> where the source gives one. Names are the same as in <code>index=</code>, or Bloomberg-style tickers, in any case. LIBOR is not kept, since it has ceased and the engine accrues a LIBOR class on its SOFR fallback. Neither is CME Term SOFR: CME licenses it, and there is no free source.</p>
+<p>The published history does not change how a projection fills an index you leave out: that is still today's level, as above. To project on a published value, pass it: <code>index={"SOFR30A": remic.index_level("SOFR30A")["value"]}</code>. Each source's terms come with its data (<code>index_series()</code>, <code>terms</code>). New York Fed data is subject to its Terms of Use, and Treasury data is public domain. Freddie Mac's may be used with attribution, unaltered. Optimal Blue's indices are copyrighted: personal use, or Optimal Blue's permission. On the command line, <code>python3 -m remic rates</code> lists the series and <code>python3 -m remic rates MTA --from 2026-01-01</code> prints one.</p>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../guide/payment-dates-and-accrual/"><span>Previous</span>8. Payment dates and accrual</a><a class="next" href="../../guide/price-and-yield/"><span>Next</span>10. Price and yield</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>

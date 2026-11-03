@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Floating-rate classes and indices: a class&#x27;s coupon rule, every way to supply index levels, today&#x27;s levels, ARM collateral resetting on an index path, and a re-REMIC&#x27;s held coupons · Examples · Waterfall Engine</title>
+<meta name="description" content="Guide sections 9 (Floating-rate classes and indices) and 5.3 (Adjustable-rate collateral).">
+<link rel="canonical" href="https://waterfallengine.com/examples/indices/">
+<meta property="og:site_name" content="Waterfall Engine">
+<meta property="og:title" content="5. Floating-rate classes and indices: a class&#x27;s coupon rule, every way to supply index levels, today&#x27;s levels, ARM collateral resetting on an index path, and a re-REMIC&#x27;s held coupons · Examples · Waterfall Engine">
+<meta property="og:description" content="Guide sections 9 (Floating-rate classes and indices) and 5.3 (Adjustable-rate collateral).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://waterfallengine.com/examples/indices/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%230f6f8f%22/%3E%3Cpath%20d=%22M7%208h8v6h5v6h5v4H7z%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/code.css">
+
+</head>
+<body class="guide-page example-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6f8f"/><path d="M7 8h8v6h5v6h5v4H7z" fill="#fff"/></svg><span>Waterfall Engine</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../guide/">User's Guide</a>
+      <a href="../../examples/">Examples</a>
+      <a href="../../validation/">Validation</a>
+      <a href="https://github.com/waterfall-engine">GitHub</a>
+      <a href="mailto:logic@waterfallengine.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="guide wrap">
+  <input type="checkbox" id="navtoggle" class="nav-toggle-input">
+  <label for="navtoggle" class="nav-toggle">Contents</label>
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="nav-title"><a href="../">Examples</a></p>
+    <ol class="toc">
+<li><a href="../../examples/lookup/">1. Lookup</a>
+</li>
+<li><a href="../../examples/collateral/">2. Collateral</a>
+</li>
+<li><a href="../../examples/cashflows/">3. Cashflows</a>
+</li>
+<li><a href="../../examples/prepay-models/">4. Prepayment models</a>
+</li>
+<li class="current"><a href="./">5. Indices</a>
+</li>
+<li><a href="../../examples/price-yield/">6. Price and yield</a>
+</li>
+<li><a href="../../examples/scenarios/">7. Scenarios</a>
+</li>
+<li><a href="../../examples/structure/">8. Structure</a>
+</li>
+<li><a href="../../examples/the-command-line/">The command line</a>
+</li>
+<li><a href="../../examples/a-deal-page-app/">A deal page app</a>
+</li>
+    </ol>
+  </aside>
+  <article class="guide-body">
+    <p class="eyebrow"><a href="../">Examples</a></p>
+    <h1>5. Floating-rate classes and indices: a class&#x27;s coupon rule, every way to supply index levels, today&#x27;s levels, ARM collateral resetting on an index path, and a re-REMIC&#x27;s held coupons</h1>
+<p>Guide sections <a href="../../guide/floating-rate-classes-and-indices/">9 (Floating-rate classes and indices)</a> and <a href="../../guide/deals-groups-and-classes/#adjustable-rate-collateral">5.3 (Adjustable-rate collateral)</a>. Figures in the comments are as of state month 202609.</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span>python3<span class="w"> </span>examples/05_indices.py
+</code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
+
+<span class="n">S</span> <span class="o">=</span> <span class="s2">"2026-11-02"</span>
+
+<span class="c1"># -- the coupon rule, and the coupon at an index value</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2025-060"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"FA"</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">rate_terms</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">x</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"rule"</span><span class="p">,</span> <span class="s2">"effective_index"</span><span class="p">,</span> <span class="s2">"const"</span><span class="p">,</span> <span class="s2">"mult"</span><span class="p">,</span> <span class="s2">"cap"</span><span class="p">,</span> <span class="s2">"floor"</span><span class="p">,</span> <span class="s2">"delay_days"</span><span class="p">)})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"FA at SOFR30A 3.65:"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">rate</span><span class="p">(</span><span class="mf">3.65</span><span class="p">))</span>                   <span class="c1"># 5.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"a fixed class has no rule:"</span><span class="p">,</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2025-060"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"BP"</span><span class="p">)</span><span class="o">.</span><span class="n">rate_terms</span><span class="p">())</span>
+
+<span class="c1"># -- the indices a deal depends on, and today's levels the engine fills in</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2019-053"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"deal indices:"</span><span class="p">,</span> <span class="p">[(</span><span class="n">e</span><span class="p">[</span><span class="s2">"index"</span><span class="p">],</span> <span class="n">e</span><span class="p">[</span><span class="s2">"ticker"</span><span class="p">],</span> <span class="s2">"required"</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">"required"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"optional"</span><span class="p">,</span> <span class="n">e</span><span class="p">[</span><span class="s2">"classes"</span><span class="p">])</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">indices</span><span class="p">()])</span>
+<span class="n">cur</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">current_indices</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"today's levels:"</span><span class="p">,</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">"level"</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">"as_of"</span><span class="p">])</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">cur</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"SOFR30A"</span><span class="p">,</span> <span class="s2">"TERM_SOFR_1M"</span><span class="p">,</span> <span class="s2">"CMT_1Y"</span><span class="p">)})</span>
+
+<span class="c1"># -- every way to pass index=; each result says how each index was set</span>
+<span class="n">fa</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"FA"</span><span class="p">)</span>
+<span class="n">forms</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"left out"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+         <span class="p">(</span><span class="s2">"a level"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">}),</span>
+         <span class="p">(</span><span class="s2">"monthly levels"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="p">[</span><span class="mf">3.65</span><span class="p">,</span> <span class="mf">3.60</span><span class="p">,</span> <span class="mf">3.55</span><span class="p">]}),</span>                <span class="c1"># month 1 = the first payment month after the state month</span>
+         <span class="p">(</span><span class="s2">"a dated series"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"2027-01"</span><span class="p">:</span> <span class="mf">3.4</span><span class="p">,</span> <span class="s2">"2027-07"</span><span class="p">:</span> <span class="mf">3.1</span><span class="p">}}),</span>  <span class="c1"># keyed by payment month</span>
+         <span class="p">(</span><span class="s2">"a function"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">,</span> <span class="n">months</span><span class="p">:</span> <span class="mf">3.5</span><span class="p">),</span>
+         <span class="p">(</span><span class="s2">"a ticker, any case"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"sofr30a index"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">}),</span>
+         <span class="p">(</span><span class="s2">"Market, fill=basis"</span><span class="p">,</span> <span class="n">remic</span><span class="o">.</span><span class="n">Market</span><span class="p">({</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">},</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"basis"</span><span class="p">))]</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">forms</span><span class="p">:</span>
+    <span class="n">cf</span> <span class="o">=</span> <span class="n">fa</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">idx</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="s2">20</span><span class="si">}</span><span class="s2"> FA coupon, first 3 payments: </span><span class="si">{</span><span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">cf</span><span class="o">.</span><span class="n">coupon</span><span class="p">()[:</span><span class="mi">3</span><span class="p">]]</span><span class="si">}</span><span class="s2">  index_used: </span><span class="si">{</span><span class="n">cf</span><span class="o">.</span><span class="n">index_used</span><span class="p">[</span><span class="s1">'SOFR30A'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">fa</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="p">{</span><span class="s2">"SOFR3OA"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">})</span>           <span class="c1"># a misspelt name stops the run and suggests the nearest</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"misspelt:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)[:</span><span class="mi">90</span><span class="p">])</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">fa</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">remic</span><span class="o">.</span><span class="n">Market</span><span class="p">({},</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"error"</span><span class="p">))</span>   <span class="c1"># fill="error": a missing index stops the run</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"fill=error:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)[:</span><span class="mi">90</span><span class="p">])</span>
+
+<span class="c1"># -- a LIBOR class accrues on its replacement: you give SOFR30A, the engine adds the spread</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">cusip</span><span class="p">(</span><span class="s2">"3136B5K95"</span><span class="p">)</span>                                 <span class="c1"># Fannie Mae 2019-053 FA, printed as 1-month LIBOR</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">rate_terms</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"printed index"</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"index_printed"</span><span class="p">],</span> <span class="s2">"-&gt; effective"</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"effective_index"</span><span class="p">],</span> <span class="s2">"+"</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"fallback_adj"</span><span class="p">],</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"formula_text"</span><span class="p">])</span>
+
+<span class="c1"># -- ARM collateral (section 5.3): the pools' reset terms, and the optional ARM indices</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2024-003"</span><span class="p">)</span>
+<span class="n">pool</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">q</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">collateral</span><span class="p">()</span><span class="o">.</span><span class="n">pools</span><span class="p">()</span> <span class="k">if</span> <span class="n">q</span><span class="p">[</span><span class="s2">"arm"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">q</span><span class="p">[</span><span class="s2">"arm"</span><span class="p">][</span><span class="s2">"index"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"TERM_SOFR_12M"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pool</span><span class="p">[</span><span class="s2">"cusip"</span><span class="p">],</span> <span class="n">pool</span><span class="p">[</span><span class="s2">"wac_now"</span><span class="p">],</span> <span class="n">pool</span><span class="p">[</span><span class="s2">"pass_through_rate"</span><span class="p">],</span>
+      <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">pool</span><span class="p">[</span><span class="s2">"arm"</span><span class="p">][</span><span class="n">x</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"index"</span><span class="p">,</span> <span class="s2">"index_description"</span><span class="p">,</span> <span class="s2">"mortgage_margin"</span><span class="p">,</span> <span class="s2">"mbs_margin"</span><span class="p">,</span> <span class="s2">"months_to_next_reset"</span><span class="p">,</span> <span class="s2">"next_reset"</span><span class="p">,</span> <span class="s2">"life_ceiling"</span><span class="p">)})</span>
+<span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">indices</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="n">e</span><span class="p">[</span><span class="s2">"index"</span><span class="p">],</span> <span class="s2">"required"</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">"required"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"optional"</span><span class="p">,</span> <span class="n">e</span><span class="p">[</span><span class="s2">"classes"</span><span class="p">],</span> <span class="n">e</span><span class="p">[</span><span class="s2">"groups"</span><span class="p">],</span> <span class="n">e</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pools"</span><span class="p">))</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"AI"</span><span class="p">)</span>                                              <span class="c1"># an IO on group 1's excess interest over AF</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"AI needs"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">indices_needed</span><span class="p">(),</span> <span class="s2">"| ARM indices behind it"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">arm_indices</span><span class="p">())</span>
+<span class="n">up</span> <span class="o">=</span> <span class="p">[</span><span class="mf">3.6</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">m</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">24</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">6.0</span><span class="p">]</span>              <span class="c1"># 12-month Term SOFR rising from 3.6% to 6% over two years</span>
+<span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="p">({</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">},</span>                               <span class="c1"># ARM indices not given: held at the level the pools imply</span>
+            <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">,</span> <span class="s2">"TERM_SOFR_12M"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">,</span> <span class="s2">"TERM_SOFR_12M"</span><span class="p">:</span> <span class="n">up</span><span class="p">}):</span>
+    <span class="n">cf</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">S</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">idx</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  AI coupons months 1,7,13,19,25,37:"</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">coupon</span><span class="p">()[</span><span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">37</span><span class="p">)],</span> <span class="sa">f</span><span class="s2">"total interest </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">interest</span><span class="p">())</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># -- a Ginnie Mae ARM group on 1-year CMT: WI is Group 5's WACR less the rate of WF</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2014-069"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"WI"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"WI needs"</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">indices_needed</span><span class="p">(),</span> <span class="s2">"| ARM indices"</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">arm_indices</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="p">({</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">},</span> <span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="mf">3.65</span><span class="p">,</span> <span class="s2">"CMT_1Y"</span><span class="p">:</span> <span class="mf">6.0</span><span class="p">}):</span>
+    <span class="n">cf</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">S</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">idx</span><span class="p">)</span>
+    <span class="c1"># held flat, then CMT at 6%: the pools reset once a year in October, January, April or July (the</span>
+    <span class="c1"># supplemental file's dates), each step within its 1% annual cap, paid from the month after the reset:</span>
+    <span class="c1"># from a December first payment, the January pools' step shows in February (month 3), April's in May (6), July's in August (9)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  WI coupons months 1,3,6,9,12,24,36:"</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">cf</span><span class="o">.</span><span class="n">coupon</span><span class="p">()[</span><span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">36</span><span class="p">)])</span>
+
+<span class="c1"># -- a re-REMIC follows the held certificates' own coupons under the same scenario</span>
+<span class="n">ti</span> <span class="o">=</span> <span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"FNM:2018-018"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"TI"</span><span class="p">)</span>                    <span class="c1"># excess of held inverse IOs over ST</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.65</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  TI coupon at SOFR30A"</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">ti</span><span class="o">.</span><span class="n">cashflows</span><span class="p">(</span><span class="n">settle_date</span><span class="o">=</span><span class="n">S</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="p">{</span><span class="s2">"cpr"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="s2">"SOFR30A"</span><span class="p">:</span> <span class="n">s</span><span class="p">})</span><span class="o">.</span><span class="n">coupon</span><span class="p">()[</span><span class="mi">11</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span>   <span class="c1"># 0.087, 0.087, 0.073</span>
+
+<span class="c1"># -- a Ginnie Mae formula class: the rule as text</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">remic</span><span class="o">.</span><span class="n">deal</span><span class="p">(</span><span class="s2">"GNM:2014-088"</span><span class="p">)</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="s2">"IA"</span><span class="p">)</span><span class="o">.</span><span class="n">rate_terms</span><span class="p">()[</span><span class="s2">"formula_text"</span><span class="p">])</span>
+</code></pre></div><h2>What it prints</h2><div class="output"><div class="highlight"><pre><span></span><code>{'rule': 'index', 'effective_index': 'SOFR30A', 'const': 1.35, 'mult': 1.0, 'cap': 6.5, 'floor': 1.35, 'delay_days': 0}
+FA at SOFR30A 3.65: 5.0
+a fixed class has no rule: None
+deal indices: [('SOFR30A', 'SOFR30A Index', 'required', ['FA']), ('CMT_1Y', 'H15T1Y Index', 'optional', []), ('TERM_SOFR_12M', 'TSFR12M Index', 'optional', []), ('TERM_SOFR_6M', 'TSFR6M Index', 'optional', [])]
+today's levels: {'SOFR30A': (3.64319, '202610'), 'TERM_SOFR_1M': (3.65245, '202610'), 'CMT_1Y': (3.625, '202610')}
+  left out             FA coupon, first 3 payments: [4.158, 4.158, 4.158]  index_used: {'source': 'current', 'level': 3.64319, 'as_of': '202609', 'from': 'floater coupons on the latest tapes', 'first': 3.64319}
+  a level              FA coupon, first 3 payments: [4.164, 4.164, 4.164]  index_used: {'source': 'given', 'first': 3.65}
+  monthly levels       FA coupon, first 3 payments: [4.064, 4.064, 4.064]  index_used: {'source': 'given', 'first': 3.65}
+  a dated series       FA coupon, first 3 payments: [3.914, 3.914, 3.914]  index_used: {'source': 'given', 'first': 3.4}
+  a function           FA coupon, first 3 payments: [4.014, 4.014, 4.014]  index_used: {'source': 'given', 'first': 3.5}
+  a ticker, any case   FA coupon, first 3 payments: [4.164, 4.164, 4.164]  index_used: {'source': 'given', 'first': 3.65}
+  Market, fill=basis   FA coupon, first 3 payments: [4.164, 4.164, 4.164]  index_used: {'source': 'given', 'first': 3.65}
+misspelt: unknown index 'SOFR3OA'; did you mean SOFR30A? -- remic.indices() lists them
+fill=error: index projection needed for SOFR30A (SOFR30A Index); pass index={name: rate or [monthly ra
+printed index LIBOR_1M -&gt; effective SOFR30A + 0.11448 | lesser of LIBOR + 40 basis points or the Weighted Average MBS Pass-Through Rate
+31371MFZ5 6.707 5.972 {'index': 'TERM_SOFR_12M', 'index_description': '1-year LIBOR, now its cash fallback (12-month Term SOFR + 0.71513)', 'mortgage_margin': 2.25, 'mbs_margin': 1.75, 'months_to_next_reset': 10, 'next_reset': '2027-07', 'life_ceiling': 10.113}
+  SOFR30A required ['AF'] [] None
+  TERM_SOFR_12M optional [] ['1'] 176
+  CMT_1Y optional [] ['1'] 67
+  TERM_SOFR_6M optional [] ['1'] 33
+AI needs ['SOFR30A'] | ARM indices behind it ['CMT_1Y', 'TERM_SOFR_12M', 'TERM_SOFR_6M']
+  AI coupons months 1,7,13,19,25,37: [1.435, 1.468, 1.439, 1.439, 1.438, 1.437] total interest 1,428,960
+  AI coupons months 1,7,13,19,25,37: [1.407, 0.47, 0.229, 0.22, 0.209, 0.184] total interest 250,198
+  AI coupons months 1,7,13,19,25,37: [1.435, 1.672, 1.768, 2.484, 2.619, 3.072] total interest 2,702,893
+WI needs ['SOFR30A'] | ARM indices ['CMT_1Y']
+  WI coupons months 1,3,6,9,12,24,36: [1.343, 1.344, 1.344, 1.345, 1.346, 1.349, 1.353]
+  WI coupons months 1,3,6,9,12,24,36: [2.166, 2.166, 2.166, 2.166, 3.084, 3.224, 3.228]
+  TI coupon at SOFR30A 1.0 -&gt; 0.087
+  TI coupon at SOFR30A 3.65 -&gt; 0.087
+  TI coupon at SOFR30A 6.0 -&gt; 0.073
+WACR - weighted average rate of AB, AE, AH, AJ, B, BC, C, VA (AB at lesser of (WACR, 2.75%); AE at lesser of (WACR, 2.75%); AH at lesser of (WACR, 2.9%))
+</code></pre></div></div>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="../../examples/prepay-models/"><span>Previous</span>4. Prepayment models</a><a class="next" href="../../examples/price-yield/"><span>Next</span>6. Price and yield</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Waterfall Engine is independent and is not affiliated with or endorsed by Ginnie Mae, Fannie Mae or Freddie Mac.</p>
+    <p><a href="mailto:logic@waterfallengine.com">logic@waterfallengine.com</a> · <a href="https://github.com/waterfall-engine">github.com/waterfall-engine</a> · © 2026 Waterfall Engine</p>
+  </div>
+</footer>
+</body>
+</html>
