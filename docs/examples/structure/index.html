@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8. Reading a deal&#x27;s structure: a re-REMIC&#x27;s tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group&#x27;s payment rules as text and as data · Examples · Waterfall Engine</title>
-<meta name="description" content="Guide sections 11 (Re-REMIC trees), 12 (Validation summaries) and 13 (Waterfall logic).">
+<title>8. Reading a deal&#x27;s structure · Examples · Waterfall Engine</title>
+<meta name="description" content="A re-REMIC&#x27;s tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group&#x27;s payment rules as text and as data.">
 <link rel="canonical" href="https://waterfallengine.com/examples/structure/">
 <meta property="og:site_name" content="Waterfall Engine">
-<meta property="og:title" content="8. Reading a deal&#x27;s structure: a re-REMIC&#x27;s tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group&#x27;s payment rules as text and as data · Examples · Waterfall Engine">
-<meta property="og:description" content="Guide sections 11 (Re-REMIC trees), 12 (Validation summaries) and 13 (Waterfall logic).">
+<meta property="og:title" content="8. Reading a deal&#x27;s structure · Examples · Waterfall Engine">
+<meta property="og:description" content="A re-REMIC&#x27;s tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group&#x27;s payment rules as text and as data.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://waterfallengine.com/examples/structure/">
 <meta name="color-scheme" content="light dark">
@@ -52,6 +52,8 @@
 </li>
 <li class="current"><a href="./">8. Structure</a>
 </li>
+<li><a href="../../examples/oas/">9. Monte Carlo OAS</a>
+</li>
 <li><a href="../../examples/the-command-line/">The command line</a>
 </li>
 <li><a href="../../examples/a-deal-page-app/">A deal page app</a>
@@ -60,7 +62,8 @@
   </aside>
   <article class="guide-body">
     <p class="eyebrow"><a href="../">Examples</a></p>
-    <h1>8. Reading a deal&#x27;s structure: a re-REMIC&#x27;s tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group&#x27;s payment rules as text and as data</h1>
+    <h1>8. Reading a deal&#x27;s structure</h1>
+<p>A re-REMIC's tree, who holds a class, the leaf groups a group rests on; the validation summaries; and each group's payment rules as text and as data.</p>
 <p>Guide sections <a href="../../guide/re-remic-trees/">11 (Re-REMIC trees)</a>, <a href="../../guide/validation-summaries/">12 (Validation summaries)</a> and <a href="../../guide/waterfall-logic/">13 (Waterfall logic)</a>.</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span>python3<span class="w"> </span>examples/08_structure.py
 </code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
@@ -161,7 +164,7 @@ structure keys: ['coupons', 'deal_id', 'grp', 'notionals', 'schema', 'sources']
 AF's role: {"deal_id": "GNM:2024-051", "class": "AF", "grp": "3", "paid_from": [{"step": "50% share", "until": "retired", "with": [], "how": "sequential", "source": "Group 3 principal"}], "accretes_to": null, "notional": null, "coupon": "SOFR30A + 0.5%, capped at 7%, floored at 0.5%"}
 </code></pre></div></div>
     <nav class="pager" aria-label="Previous and next">
-      <a class="prev" href="../../examples/scenarios/"><span>Previous</span>7. Scenarios</a><a class="next" href="../../examples/the-command-line/"><span>Next</span>The command line</a>
+      <a class="prev" href="../../examples/scenarios/"><span>Previous</span>7. Scenarios</a><a class="next" href="../../examples/oas/"><span>Next</span>9. Monte Carlo OAS</a>
     </nav>
   </article>
 </main>

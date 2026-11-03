@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6. Price and yield on a class&#x27;s cashflows: price from yield, yield from price, discount margin, a yield table across speeds, and effective duration · Examples · Waterfall Engine</title>
-<meta name="description" content="Guide section 10 (Price and yield).">
+<title>6. Price and yield on a class&#x27;s cashflows · Examples · Waterfall Engine</title>
+<meta name="description" content="Price from yield, yield from price, discount margin, a yield table across speeds, and effective duration.">
 <link rel="canonical" href="https://waterfallengine.com/examples/price-yield/">
 <meta property="og:site_name" content="Waterfall Engine">
-<meta property="og:title" content="6. Price and yield on a class&#x27;s cashflows: price from yield, yield from price, discount margin, a yield table across speeds, and effective duration · Examples · Waterfall Engine">
-<meta property="og:description" content="Guide section 10 (Price and yield).">
+<meta property="og:title" content="6. Price and yield on a class&#x27;s cashflows · Examples · Waterfall Engine">
+<meta property="og:description" content="Price from yield, yield from price, discount margin, a yield table across speeds, and effective duration.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://waterfallengine.com/examples/price-yield/">
 <meta name="color-scheme" content="light dark">
@@ -52,6 +52,8 @@
 </li>
 <li><a href="../../examples/structure/">8. Structure</a>
 </li>
+<li><a href="../../examples/oas/">9. Monte Carlo OAS</a>
+</li>
 <li><a href="../../examples/the-command-line/">The command line</a>
 </li>
 <li><a href="../../examples/a-deal-page-app/">A deal page app</a>
@@ -60,7 +62,8 @@
   </aside>
   <article class="guide-body">
     <p class="eyebrow"><a href="../">Examples</a></p>
-    <h1>6. Price and yield on a class&#x27;s cashflows: price from yield, yield from price, discount margin, a yield table across speeds, and effective duration</h1>
+    <h1>6. Price and yield on a class&#x27;s cashflows</h1>
+<p>Price from yield, yield from price, discount margin, a yield table across speeds, and effective duration.</p>
 <p>Guide section <a href="../../guide/price-and-yield/">10 (Price and yield)</a>. Figures in the comments are as of state month 202609.</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span>python3<span class="w"> </span>examples/06_price_yield.py
 </code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">remic</span>
 

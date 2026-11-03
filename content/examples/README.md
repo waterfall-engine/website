@@ -16,6 +16,7 @@ From this repository: `REMIC_DEALS_DB=../harness/dealdb/deals.db REMIC_HOME=../g
 | `06_price_yield.py` | 10 | Price from yield, yield from price, discount margin; a yield table across speeds; effective duration |
 | `07_scenarios.py` | 7 | Many scenarios on one class: per-group speeds, a model; a list of scenarios; Monte Carlo paths one at a time; many paths in one call (`cashflows(..., paths=remic.Paths(...))`): the user's own paths, a model reading them, ARM pools resetting on a named path, a model written for one path at a time (`remic.per_path`), each path checked against a one-path call |
 | `08_structure.py` | 11, 12, 13 | A re-REMIC tree, holders and leaves; validation against the decrement tables; the waterfall as text and as data; a class's role |
+| `09_oas.py` | 7, 10, 15 | A Monte Carlo OAS on 300 paths: your rate paths and prepayment model, every path's cashflows in one call, discounting along each path, the option-adjusted spread, the option cost against the average path, effective duration and convexity from shifted paths, and the engine's time per path |
 | `cli_tour.sh` | 14, App. A | The same from the command line, and `statedb status` |
 | `deal_page.py` | 14 | A small app: the deal page or class page for a CUSIP or deal id, `--json` for the summary |
 

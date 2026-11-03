@@ -300,6 +300,7 @@ def build_guide(sections, title, byline, targets):
 
 SHORT = {"lookup": "Lookup", "collateral": "Collateral", "cashflows": "Cashflows", "prepay_models": "Prepayment models",
          "indices": "Indices", "price_yield": "Price and yield", "scenarios": "Scenarios", "structure": "Structure",
+         "oas": "Monte Carlo OAS",
          "cli_tour": "The command line", "deal_page": "A deal page app"}
 
 
@@ -321,6 +322,9 @@ class Example:
             self.title = SHORT[self.key]
         self.usage = next((p for p in paras if p.startswith("    ")), "").strip()
         self.description = [p for p in paras[(1 if self.number else 0):] if not p.startswith("    ")]
+        if self.number and ": " in self.title:               # "What is behind a group: pools, ..." -> heading, then the rest
+            self.title, rest = self.title.split(": ", 1)
+            self.description.insert(0, rest[0].upper() + rest[1:] + ("" if rest.endswith(".") else "."))
         self.short = f"{self.number}. {SHORT[self.key]}" if self.number else SHORT[self.key]
         self.label = f"{self.number}. {self.title}" if self.number else self.title
 

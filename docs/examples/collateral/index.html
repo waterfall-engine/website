@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2. What is behind a group: pools, the loans behind them (size, credit, purpose, occupancy, geography, delinquency), subgroups, a re-REMIC&#x27;s look-through, the collateral components a speed can be set on, and how fast the collateral has paid · Examples · Waterfall Engine</title>
-<meta name="description" content="Guide sections 5.2 (Collateral and pools) and 6 (Current state and speeds).">
+<title>2. What is behind a group · Examples · Waterfall Engine</title>
+<meta name="description" content="Pools, the loans behind them (size, credit, purpose, occupancy, geography, delinquency), subgroups, a re-REMIC&#x27;s look-through, the collateral components a speed can be set on, and how fast the collateral has paid.">
 <link rel="canonical" href="https://waterfallengine.com/examples/collateral/">
 <meta property="og:site_name" content="Waterfall Engine">
-<meta property="og:title" content="2. What is behind a group: pools, the loans behind them (size, credit, purpose, occupancy, geography, delinquency), subgroups, a re-REMIC&#x27;s look-through, the collateral components a speed can be set on, and how fast the collateral has paid · Examples · Waterfall Engine">
-<meta property="og:description" content="Guide sections 5.2 (Collateral and pools) and 6 (Current state and speeds).">
+<meta property="og:title" content="2. What is behind a group · Examples · Waterfall Engine">
+<meta property="og:description" content="Pools, the loans behind them (size, credit, purpose, occupancy, geography, delinquency), subgroups, a re-REMIC&#x27;s look-through, the collateral components a speed can be set on, and how fast the collateral has paid.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://waterfallengine.com/examples/collateral/">
 <meta name="color-scheme" content="light dark">
@@ -52,6 +52,8 @@
 </li>
 <li><a href="../../examples/structure/">8. Structure</a>
 </li>
+<li><a href="../../examples/oas/">9. Monte Carlo OAS</a>
+</li>
 <li><a href="../../examples/the-command-line/">The command line</a>
 </li>
 <li><a href="../../examples/a-deal-page-app/">A deal page app</a>
@@ -60,7 +62,8 @@
   </aside>
   <article class="guide-body">
     <p class="eyebrow"><a href="../">Examples</a></p>
-    <h1>2. What is behind a group: pools, the loans behind them (size, credit, purpose, occupancy, geography, delinquency), subgroups, a re-REMIC&#x27;s look-through, the collateral components a speed can be set on, and how fast the collateral has paid</h1>
+    <h1>2. What is behind a group</h1>
+<p>Pools, the loans behind them (size, credit, purpose, occupancy, geography, delinquency), subgroups, a re-REMIC's look-through, the collateral components a speed can be set on, and how fast the collateral has paid.</p>
 <p>Guide sections <a href="../../guide/deals-groups-and-classes/#collateral-and-pools">5.2 (Collateral and pools)</a> and <a href="../../guide/current-state-and-speeds/">6 (Current state and speeds)</a>. Figures in the comments are as of state month 202609.</p><div class="highlight"><pre><span></span><code><span class="nv">REMIC_HOME</span><span class="o">=</span>/path/to/home<span class="w"> </span>python3<span class="w"> </span>examples/02_collateral.py
 </code></pre></div><h2>The script</h2><div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
 

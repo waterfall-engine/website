@@ -80,6 +80,25 @@
     <p class="more"><a href="validation/">The model against each deal's published tables</a></p>
   </section>
 
+  <section class="wrap performance">
+    <h2>Hundreds of paths in one call</h2>
+    <p><code>cashflows()</code> with <code>paths=</code> runs every path through one pass of each group: your model called once per pool for all the paths, every pool of every path amortized in one compiled call across the processor's cores, and the group's payment rules run for all paths together, held deals included. 300 paths, each with its own rate paths and a prepayment model reading them, per path after the deal has loaded:</p>
+    <div class="table-wrap">
+      <table class="perf">
+        <thead><tr><th>Class</th><th>Collateral components</th><th class="n">Per path, 300 paths in one call</th><th class="n">300 one-path calls, same model, per path</th></tr></thead>
+        <tbody>
+          <tr><td>Fannie Mae 2021-011 C</td><td>26</td><td class="n">0.26 ms</td><td class="n">1.7 ms</td></tr>
+          <tr><td>Ginnie Mae 2020-077 MA</td><td>184 in its group's tree</td><td class="n">1.1 ms</td><td class="n">9.4 ms</td></tr>
+          <tr><td>Freddie Mac 5217 C</td><td>495 pools</td><td class="n">1.8 ms</td><td class="n">25 ms</td></tr>
+          <tr><td>Fannie Mae 2015-021 WF</td><td>321 ARM pools</td><td class="n">3.1 ms</td><td class="n">27.5 ms</td></tr>
+          <tr><td>Ginnie Mae 2024-086 A</td><td>248 multifamily loans</td><td class="n">2.3 ms</td><td class="n">89 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">Timed on a MacBook Air (Apple M5); yours will differ. Each path of many is checked against its one-path call.</p>
+    <p class="more"><a href="examples/oas/">A Monte Carlo OAS on 300 paths, end to end</a> · <a href="guide/performance/">Performance, in the user's guide</a></p>
+  </section>
+
   <section class="wrap status">
     <h2>Status</h2>
     <p>In active development. Access is by arrangement. Get in touch if you would like to try it.</p>

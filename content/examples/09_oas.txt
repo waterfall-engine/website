@@ -1,0 +1,7 @@
+Monte Carlo OAS at price 100, settle 2026-11-02: 300 short-rate paths (lognormal, 20% vol, from SOFR30A 3.64), refinancing rate = short + 2.40
+class               type            comps  per path  OAS bp  ZV bp  option  eff dur  eff cvx    WAL
+FNM:2025-060 BP     PAC FIX 5.0         2   0.15 ms      82    125      43     2.25   -140.9   2.85
+FRE:5217 C          PT FIX 6.0        495   1.65 ms     220    229       9     3.03    -54.8   3.75
+FNM:2015-021 WF     PT FLT/AFC        321   2.29 ms      36     36       1     0.04     -0.3   3.28
+FNM:2024-020 K      SC/SEQ FIX 3.5    185  12.46 ms     -17    -12       5     3.67    -62.4   4.51
+four classes, 3608 paths in all, 21.1 s
